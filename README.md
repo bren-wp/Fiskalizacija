@@ -132,3 +132,5 @@ Izvor KPD podataka: Državni zavod za statistiku, KPD 2025 i izmjene NN 119/2026
 [MIT licenca](LICENSE)
 
 </div>
+
+[Tehnička dokumentacija F1/F2](docs/FISCALIZATION.md)

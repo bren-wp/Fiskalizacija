@@ -272,3 +272,30 @@ rejects(fn()=>cisTrustedCertificate($preflightPem,$preflightPin,$preflightInfo['
 rejects(fn()=>cisTrustedCertificate($preflightPem,$preflightPin,$preflightInfo['validTo_time_t']),'Expired certificate rejected before sending');
 rejects(fn()=>cisTrustedCertificate($preflightPem,str_repeat('0',64)),'Untrusted certificate pin rejected');
 echo "$n total checks passed (v0.19.0 certificate preflight).\n";
+
+require_once dirname(__DIR__).'/app/eizvjestavanje.php';
+$eizTime=new DateTimeImmutable('2026-12-05 10:20:30',new DateTimeZone('Europe/Zagreb'));
+$otherOib='';for($digit=0;$digit<10;$digit++){if(oibValid('9876543210'.$digit)){$otherOib='9876543210'.$digit;break;}}
+$eizData=['seller'=>'12345678903','buyer'=>$otherOib,'reference'=>'1/P1/1','issue_date'=>'2026-12-01','event_date'=>'2026-12-04','amount_cents'=>12500,'currency'=>'EUR','method'=>'T'];
+$eiz=eizPreview('payment',$eizData,'12345678903',$eizTime,'req-ci-1');
+check($eiz['status']==='unsigned_preview'&&!$eiz['transport_allowed'],'F2 preview cannot be transmitted');
+check(hash_equals($eiz['sha256'],hash('sha256',$eiz['xml'])),'F2 preview digest');
+check(str_contains($eiz['xml'],'<eiz:naplaceniIznos>125.00</eiz:naplaceniIznos>'),'F2 exact payment cents');
+check(str_contains($eiz['xml'],'<eiz:nacinPlacanja>T</eiz:nacinPlacanja>'),'F2 payment code');
+rejects(fn()=>eizPreview('payment',$eizData,$otherOib,$eizTime,'req-ci-2'),'F2 wrong reporting party rejected');
+foreach(['method'=>'G','currency'=>'USD','amount_cents'=>0,'event_date'=>'2026-12-06','reference'=>'PR-2026-000001','issue_date'=>'2025-12-31'] as $field=>$value)rejects(fn()=>eizPreview('payment',array_replace($eizData,[$field=>$value]),'12345678903',$eizTime,'req-ci-2'),'F2 invalid '.$field.' rejected');
+$rejectData=$eizData+['reason_code'=>'U','reason'=>'Porez & iznos'];
+$eizReject=eizPreview('rejection',$rejectData,$otherOib,$eizTime,'req-ci-3');
+check(str_contains($eizReject['xml'],'<eiz:vrstaRazlogaOdbijanja>U</eiz:vrstaRazlogaOdbijanja>'),'F2 rejection category');
+check(str_contains($eizReject['xml'],'Porez &amp; iznos'),'F2 rejection XML escapes text');
+rejects(fn()=>eizPreview('rejection',array_replace($rejectData,['reason_code'=>'X']),$otherOib,$eizTime,'req-ci-4'),'F2 invalid rejection code');
+rejects(fn()=>eizPreview('rejection',$rejectData,'12345678903',$eizTime,'req-ci-4'),'F2 issuer cannot report recipient rejection in this profile');
+if(class_exists('DOMDocument')){
+ $doc=new DOMDocument();check($doc->loadXML($eiz['xml'],LIBXML_NONET)&&$doc->documentElement->namespaceURI===EIZ_NS&&$doc->documentElement->localName==='EvidentirajNaplatuZahtjev','F2 well formed payment XML and namespace');
+ check($doc->loadXML($eizReject['xml'],LIBXML_NONET)&&$doc->documentElement->localName==='EvidentirajOdbijanjeZahtjev','F2 well formed rejection XML');
+}
+$badF1=$p;$badF1['totals']['tax']++;
+rejects(fn()=>cisRequest($badF1,'12345678903','12345678903',$stamp,'1','P1','2','T',$uuid,$stamp,$key),'F1 tampered tax total rejected');
+$badF1=$p;$badF1['vat_groups'][25]['net']++;
+rejects(fn()=>cisRequest($badF1,'12345678903','12345678903',$stamp,'1','P1','2','T',$uuid,$stamp,$key),'F1 tampered group rejected');
+echo "$n total checks passed (v0.19.0 F1 and F2 preview).\n";

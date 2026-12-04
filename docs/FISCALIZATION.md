@@ -1,0 +1,9 @@
+# Fiskalizacija 1.0 / 2.0 — implementacijski status
+
+Izvor: [F1 v2.7](https://porezna.gov.hr/fiskalizacija/gotovinski-racuni/tehnicki-podaci/o/tehnicki-podaci), [F2 v1.17 objavljena 26.11.2026.](https://porezna.gov.hr/fiskalizacija/api/dokumenti/222), [NN 89/2025](https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html).
+
+F1: postojeći EDUC adapter, potpis RSA-SHA256 i XSD. Dodatna kontrola svih poreznih zbrojeva prije potpisivanja. Nema potvrđenog stvarnog JIR-a ni produkcijskog slanja. Postojeći profil nije dovoljan za sve B2C račune.
+
+F2: UBL i HR Schematron su odvojeni od fiskalnih SOAP poruka. Novi eIzvještavanje modul generira nepotpisanu radnu pripremu naplate ili odbijanja, poglavlja 4 i 5, s eksplicitnim ograničenim hrvatskim profilom i EUR naplatom. Nema poziva mreži, nije fiskalna prijava. Prije stvarnog izvještavanja mora postojati fiskaliziran odgovarajući eRačun. Uvoz arhive nije dokaz fiskalizacije. Nema automatskog izvještavanja svih uplata ili internih prigovora. Računovodstveni kodovi plaćanja F2 T/O/Z nisu isti kao F1 G/K/T/O.
+
+Sljedeći preduvjeti: službeni XSD/WSDL paketi [eFiskalizacija](https://porezna.gov.hr/fiskalizacija/api/dokumenti/175) i [eIzvještavanje](https://porezna.gov.hr/fiskalizacija/api/dokumenti/187); provjera verzije i integriteta; XAdES-B potpis i pouzdani certifikati, identifikacija ovlaštenog obveznika; fiskalizacija ulaznih i izlaznih eRačuna, eIzvještavanje isporuke bez eRačuna, provjera ovlaštenja, zaseban transport i trajni statusi prihvata. Ne izjednačavati JIR s odgovorom F2.
