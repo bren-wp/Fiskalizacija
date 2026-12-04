@@ -52,6 +52,10 @@ try{
  backupAssert(backupSnapshot($d,$target)===[],'Modified archive leaves target empty');
  databaseBackupRun('restore',$dir.'/restore.cnf',$target,$file,$key);
  $after=backupSnapshot($d,$target);
+ foreach($before as $table=>$expected){
+  if(!isset($after[$table])){echo "Missing table: $table\n";continue;}
+  foreach($expected as $field=>$value)if($after[$table][$field]!==$value)echo "Mismatch: $table / $field\n";
+ }
  backupAssert($after===$before,'All table definitions and exact row digests match source');
  backupReject(fn()=>databaseBackupRun('restore',$dir.'/restore.cnf',$target,$file,$key),'Nonempty target rejected');
  backupAssert(backupSnapshot($d,$target)===$after,'Nonempty restore rejection preserves target');
