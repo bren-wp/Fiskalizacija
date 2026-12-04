@@ -2,8 +2,12 @@ name: Faktivo stvarne snimke sučelja
 on:
   push:
     branches: ['faktivo/import-v0.16.0']
-    paths-ignore:
-      - 'docs/screenshots/**'
+    paths:
+      - 'app/**'
+      - 'public/**'
+      - 'database/**'
+      - 'tests/visual_*'
+      - '.github/workflows/screenshots.yml'
 permissions:
   contents: read
 jobs:

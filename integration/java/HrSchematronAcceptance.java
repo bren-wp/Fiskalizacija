@@ -3,7 +3,7 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 import javax.xml.transform.dom.DOMSource;
 import org.w3c.dom.*;
-import com.helger.schematron.xslt.SchematronResourceSCH;
+import com.helger.schematron.sch.SchematronResourceSCH;
 
 /** Izolirana integracijska provjera originalnih HR pravila. Nije fiskalni prihvat. */
 public class HrSchematronAcceptance {
