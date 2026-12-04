@@ -32,6 +32,13 @@ jobs:
       - run: |
           php -r 'file_put_contents("config.php", "<?php return ".var_export(["dsn"=>"mysql:host=127.0.0.1;dbname=faktivo_ci;charset=utf8mb4","user"=>"root","password"=>"ci-only"],true).";");'
           FAKTIVO_TEST_DB=1 php tests/mysql.php
+      - name: Stvarni MySQL backup i izolirani oporavak
+        run: |
+          if ! command -v mysql >/dev/null || ! command -v mysqldump >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y mysql-client
+          fi
+          FAKTIVO_TEST_DB=1 php tests/mysql_backup.php
       - run: python3 -m pip install lxml
       - run: python3 tests/test_tools.py
       - run: python3 tests/test_catalog.py

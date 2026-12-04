@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
-require dirname(__DIR__).'/app/cis_educ_transport.php';
+require dirname(__DIR__).'/app/fiscal_scheduler.php';
 // Privilegirani lokalni operater. Nikad ne izlagati webu ni korisničkom shellu.
 try{
  $mode=$argv[1]??'';if($argc!==5&&$argc!==6)throw new DomainException('Neispravni argumenti.');
@@ -15,6 +15,7 @@ try{
  $schema=$c['schema'];educPinnedFile($schema,$c['schema_sha256']);$pem=educPinnedFile($c['response_cert'],$c['response_cert_file_sha256']);
  if($mode==='reconcile'){$xml=educPinnedFile($argv[5],hash_file('sha256',$argv[5]));$r=deliveryAcceptResponse($company,$actor,$id,$xml,$pem,$c['response_cert_fingerprint'],$schema);echo $r['status']." (EDUC)\n";exit;}
  if($argv[5]!=='EDUC-ONLY'||getenv('FAKTIVO_ENABLE_EDUC')!=='YES')throw new LogicException('Potrebna je izričita EDUC potvrda.');
+ schedulerPreflight($c);
  $claim=deliveryClaim($company,$actor,$id,time());if(!$claim){echo "Zahtjev nije spreman za pokušaj.\n";exit;}
  try{$action=educSoapAction(educPinnedFile($c['wsdl'],$c['wsdl_sha256']));if(!validateCisXml($claim['xml'],$schema))throw new DomainException('Neispravan XSD.');
  $stored=query('SELECT c.sealed,c.fingerprint,c.expires_at FROM fiscal_demo_outbox o JOIN fiscal_demo_certificates c ON c.company_id=o.company_id AND c.fingerprint=o.certificate_fingerprint WHERE o.company_id=? AND o.id=?',[$company,$id])->fetch();if(!$stored||$stored['expires_at']<=time())throw new DomainException('Certifikat zahtjeva nije dostupan.');
