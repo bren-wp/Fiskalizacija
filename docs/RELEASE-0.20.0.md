@@ -11,3 +11,6 @@ Razvojno izdanje, samo za izolirano testno okruženje.
 Izvor: [F2 tehnička specifikacija v1.17, poglavlje 11](https://porezna.gov.hr/fiskalizacija/api/dokumenti/222).
 
 Nedovršeno: službeni F2 XSD/WSDL, stvarni EDUC, izdavanje računa, fiskalizacija ulaznih i izlaznih eRačuna, AMS/MPS, porezni obrasci, naplata pretplata i potpuni oporavak aplikacije.
+
+## Službeni izvori
+Oba paketa preuzeta su u CI-u i pregledana. Uvoze se isključivo potvrđeni SHA-256 izvori. PHP validira potpisanu naplatu i odbijanje prema službenom eIzvještavanje XSD-u. Izlazni i ulazni eFiskalizacija poslovni mapper nije dovršen. Puni XAdES ETSI test i stvarni prihvat i dalje predstoje.

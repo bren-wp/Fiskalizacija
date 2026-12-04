@@ -51,6 +51,12 @@ jobs:
       - run: python3 tools/extract_kpd_codes.py
       - run: python3 tools/verify_interop.py --require-dom
       - run: python3 tools/verify_hr.py
+      - name: Provjera i priprema potvrđenih F2 izvora
+        run: |
+          if [ ! -f resources/official/f2/eiz/schema/eIzvjestavanjeSchema.xsd ]; then
+            python3 tools/official_sources.py "$RUNNER_TEMP/f2-verified" --only efiskalizacija.zip eizvjestavanje.zip
+            python3 tools/install_f2_sources.py "$RUNNER_TEMP/f2-verified"
+          fi
       - name: PHP XAdES-B kandidat i neovisna Java XMLDSig provjera
         run: |
           dir=$(mktemp -d)

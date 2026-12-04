@@ -22,3 +22,12 @@ f2Reject(fn()=>f2SignCandidate($xml,$otherPem,$crt),'Wrong private key rejected'
 file_put_contents($argv[1].'/signed.xml',$result['xml']);file_put_contents($argv[1].'/cert.pem',$crt);
 file_put_contents($argv[1].'/tampered.xml',str_replace('125.00','126.00',$result['xml']));
 file_put_contents($argv[1].'/properties.xml',str_replace('text/xml','text/plain',$result['xml']));
+
+require dirname(__DIR__).'/app/f2_schemas.php';
+f2Check(f2ValidateCandidate($result['xml']),'Signed payment passes official eIzvjestavanje XSD');
+f2Check(!f2ValidateCandidate($xml),'Unsigned payment rejected by official XSD');
+f2Check(!f2ValidateCandidate(str_replace('<eiz:nacinPlacanja>T</eiz:nacinPlacanja>','<eiz:nacinPlacanja>X</eiz:nacinPlacanja>',$result['xml'])),'Invalid payment code rejected by official XSD');
+$reject=eizPreview('rejection',['seller'=>'12345678903','buyer'=>$buyer,'reference'=>'1/P1/1','issue_date'=>'2026-12-01','event_date'=>'2026-12-04','reason_code'=>'U','reason'=>'CI only'],$buyer,new DateTimeImmutable('2026-12-05'),'req-ci-rejection')['xml'];
+$rejectSigned=f2SignCandidate($reject,$pem,$crt);
+f2Check(f2ValidateCandidate($rejectSigned['xml']),'Signed rejection passes official eIzvjestavanje XSD');
+f2Check(is_file(f2SchemaPath(F2_NS)),'Pinned eFiskalizacija schema present');

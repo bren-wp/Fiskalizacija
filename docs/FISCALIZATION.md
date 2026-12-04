@@ -10,3 +10,5 @@ Sljedeći preduvjeti: službeni XSD/WSDL paketi [eFiskalizacija](https://porezna
 
 ## v0.20.0
 PHP potpisni kandidat u `app/f2_xades.php` i neovisni Java XMLDSig test. Potpis ne omogućuje transport. Preuzimanje službenih F2 paketa odvojeno je od pouzdanog uvoza; CI artefakt služi za ručni pregled i potvrdu hash vrijednosti.
+
+Službeni izvori: [provenijencija i ovisnosti](F2-SOURCES.md). `f2ValidateCandidate()` provjerava stvarnu XSD shemu i lokalni XMLDSig import; transport nije omogućen.
