@@ -295,7 +295,8 @@ if(class_exists('DOMDocument')){
  check($doc->loadXML($eizReject['xml'],LIBXML_NONET)&&$doc->documentElement->localName==='EvidentirajOdbijanjeZahtjev','F2 well formed rejection XML');
 }
 $badF1=$p;$badF1['totals']['tax']++;
-rejects(fn()=>cisRequest($badF1,'12345678903','12345678903',$stamp,'1','P1','2','T',$uuid,$stamp,$key),'F1 tampered tax total rejected');
+$f1TestKey=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_RSA,'private_key_bits'=>2048]);
+rejects(fn()=>cisRequest($badF1,'12345678903','12345678903',$stamp,'1','P1','2','T',$uuid,$stamp,$f1TestKey),'F1 tampered tax total rejected');
 $badF1=$p;$badF1['vat_groups'][25]['net']++;
-rejects(fn()=>cisRequest($badF1,'12345678903','12345678903',$stamp,'1','P1','2','T',$uuid,$stamp,$key),'F1 tampered group rejected');
+rejects(fn()=>cisRequest($badF1,'12345678903','12345678903',$stamp,'1','P1','2','T',$uuid,$stamp,$f1TestKey),'F1 tampered group rejected');
 echo "$n total checks passed (v0.19.0 F1 and F2 preview).\n";
