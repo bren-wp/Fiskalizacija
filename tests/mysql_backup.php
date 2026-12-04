@@ -54,7 +54,12 @@ try{
  $after=backupSnapshot($d,$target);
  foreach($before as $table=>$expected){
   if(!isset($after[$table])){echo "Missing table: $table\n";continue;}
-  foreach($expected as $field=>$value)if($after[$table][$field]!==$value)echo "Mismatch: $table / $field\n";
+  foreach($expected as $field=>$value)if($after[$table][$field]!==$value){
+   echo "Mismatch: $table / $field\n";
+   if($field==='ddl'){
+    foreach(['faktivo_ci',$target] as $schema)echo $schema.": ".$d->query('SHOW CREATE TABLE `'.$schema.'`.`'.$table.'`')->fetch(PDO::FETCH_NUM)[1]."\n";
+   }
+  }
  }
  backupAssert($after===$before,'All table definitions and exact row digests match source');
  backupReject(fn()=>databaseBackupRun('restore',$dir.'/restore.cnf',$target,$file,$key),'Nonempty target rejected');
