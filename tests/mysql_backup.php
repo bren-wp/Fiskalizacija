@@ -24,7 +24,12 @@ function backupSnapshot(PDO $db,string $schema):array {
   foreach($db->query('SELECT * FROM '.$q) as $row)$rows[]=hash('sha256',serialize($row));
   sort($rows,SORT_STRING);
   $ddl=$db->query('SHOW CREATE TABLE '.$q)->fetch(PDO::FETCH_NUM)[1];
-  $out[$table]=['rows'=>count($rows),'digest'=>hash('sha256',implode('',$rows)),'ddl'=>hash('sha256',$ddl)];
+  // MySQL može isti charset prikazati implicitno ili eksplicitno uz kolaciju.
+  // Uspoređujemo i stvarne metapodatke stupaca, uključujući charset i kolaciju.
+  $ddl=str_replace(' CHARACTER SET utf8mb4 COLLATE utf8mb4_bin',' COLLATE utf8mb4_bin',$ddl);
+  $meta=$db->prepare('SELECT COLUMN_NAME,ORDINAL_POSITION,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,EXTRA,CHARACTER_SET_NAME,COLLATION_NAME,GENERATION_EXPRESSION FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=? AND TABLE_NAME=? ORDER BY ORDINAL_POSITION');
+  $meta->execute([$schema,$table]);
+  $out[$table]=['rows'=>count($rows),'digest'=>hash('sha256',implode('',$rows)),'ddl'=>hash('sha256',$ddl),'columns'=>hash('sha256',serialize($meta->fetchAll(PDO::FETCH_ASSOC)))];
  }
  ksort($out,SORT_STRING);return $out;
 }
@@ -61,7 +66,7 @@ try{
    }
   }
  }
- backupAssert($after===$before,'All table definitions and exact row digests match source');
+ backupAssert($after===$before,'All table definitions, column metadata and exact row digests match source');
  backupReject(fn()=>databaseBackupRun('restore',$dir.'/restore.cnf',$target,$file,$key),'Nonempty target rejected');
  backupAssert(backupSnapshot($d,$target)===$after,'Nonempty restore rejection preserves target');
  backupAssert(backupSnapshot($d,'faktivo_ci')===$before,'Source remains unchanged');
