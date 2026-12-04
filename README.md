@@ -18,7 +18,7 @@
 
 Faktivo objedinjuje pripremu poslovnih dokumenata, klijente, proizvode, dobavljače, naplate i troškove. Prilagođen je hrvatskom poslovanju, s jedinstvenim radnim prostorom na računalu i mobitelu.
 
-> **Dostupnost:** razvojna verzija. Namijenjena isključivo izoliranom testnom okruženju. Zakonsko izdavanje i fiskalizacija stvarnih računa, službena razmjena eRačuna i naplata pretplata nisu dostupni. Ne unosite stvarne poslovne podatke.
+> **Dostupnost:** v0.17.0-alpha — razvojna verzija. Namijenjena isključivo izoliranom testnom okruženju. Zakonsko izdavanje i fiskalizacija stvarnih računa, službena razmjena eRačuna i naplata pretplata nisu dostupni. Ne unosite stvarne poslovne podatke.
 
 ## Što Faktivo nudi
 
@@ -112,7 +112,9 @@ docker compose -f integration/compose.yaml up --build --abort-on-container-exit 
 - [EDUC konfiguracija](docs/EDUC.md)
 - [Plan integracija](docs/INTEGRATIONS.md)
 - [Nadogradnje i sigurnosne kopije](docs/DEVELOPMENT-HISTORY.md)
-- [Status v0.16.0](docs/RELEASE-0.16.0.md)
+- [Status v0.17.0](docs/RELEASE-0.17.0.md)
+- [Prethodno izdanje v0.16.0](docs/RELEASE-0.16.0.md)
+- [Razvojna izdanja](https://github.com/bren-wp/Fiskalizacija/releases)
 - [Službeni izvori Porezne uprave](https://porezna.gov.hr/fiskalizacija/gotovinski-racuni/tehnicki-podaci/o/tehnicki-podaci)
 
 ## Nadogradnja i sigurnost

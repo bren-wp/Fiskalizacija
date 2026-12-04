@@ -44,3 +44,42 @@ jobs:
       - run: python3 tools/extract_kpd_codes.py
       - run: python3 tools/verify_interop.py --require-dom
       - run: python3 tools/verify_hr.py
+
+  prerelease:
+    needs: integration
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Objavi verificirano razvojno izdanje
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(cat VERSION)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-alpha(\.[0-9]+)?$ ]]
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Izdanje $tag već postoji; postojeća izdanja se ne prepisuju."
+            exit 0
+          fi
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test ! -f faktivo-v0.16.0-alpha.zip
+          for name in 01-prijava 02-pregled 03-dokumenti 04-kpd 05-mobilni-pregled; do
+            test -s "docs/screenshots/$name.png"
+          done
+          notes="docs/RELEASE-${tag#v}"
+          notes="${notes%-alpha}.md"
+          test -s "$notes"
+          mkdir -p /tmp/faktivo-release
+          asset="faktivo-$tag.zip"
+          git archive --format=zip --prefix=faktivo/ --output="/tmp/faktivo-release/$asset" HEAD
+          cd /tmp/faktivo-release
+          unzip -t "$asset"
+          sha256sum "$asset" > "faktivo-$tag.sha256"
+          sha256sum -c "faktivo-$tag.sha256"
+          cd "$GITHUB_WORKSPACE"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Faktivo $tag — verificirano razvojno izdanje" --notes-file "$notes" "/tmp/faktivo-release/$asset" "/tmp/faktivo-release/faktivo-$tag.sha256"
