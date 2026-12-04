@@ -14,3 +14,6 @@ PHP potpisni kandidat u `app/f2_xades.php` i neovisni Java XMLDSig test. Potpis 
 Službeni izvori: [provenijencija i ovisnosti](F2-SOURCES.md). `f2ValidateCandidate()` provjerava stvarnu XSD shemu i lokalni XMLDSig import; transport nije omogućen.
 
 `f2InvoicePreview()` mapira postojeći UBL 380 u odvojene smjerove I/U. Strogi ograničeni profil P1, domaći PDV obveznici, EUR, C62, standardne stope; odbija interne pripreme, složene porezne iznose i pogrešnog obveznika. HR validator KPD snimka vrijedi samo za 2026. Priprema nije potvrda izdavanja ni službene fiskalizacije.
+
+## v0.21.0
+Trajna blokirana F2 arhiva i lokalna provjera potpisa. Odgovor ne mijenja stanje dokumenta: idZahtjeva je UUID koji dodjeljuje PU, ne lokalni ID. Vidi RELEASE-0.21.0.md.

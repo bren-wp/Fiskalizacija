@@ -50,3 +50,20 @@ file_put_contents($argv[1].'/rejection.xml',$rejectSigned['xml']);
 f2Reject(fn()=>f2InvoicePreview($internal,'12345678903','I',$now,'req-internal'),'Internal draft fiscalization blocked');
 f2Reject(fn()=>f2InvoicePreview($external,$buyer,'I',$now,'req-foreign'),'Wrong fiscal direction owner rejected');
 f2Reject(fn()=>f2InvoicePreview(str_replace('125.00','126.00',$external),'12345678903','I',$now,'req-total'),'Changed UBL totals rejected');
+
+require dirname(__DIR__).'/app/f2_verify.php';
+$pin=openssl_x509_fingerprint($cert,'sha256');
+foreach(['signed.xml','rejection.xml','fiscal-I.xml','fiscal-U.xml'] as $file){
+ f2VerifyRequest(file_get_contents($argv[1].'/'.$file),$crt,$pin);f2Check(true,'Native PHP verifies '.$file);
+}
+foreach(['tampered.xml','properties.xml'] as $file)f2Reject(fn()=>f2VerifyRequest(file_get_contents($argv[1].'/'.$file),$crt,$pin),'Native PHP rejects '.$file);
+f2Reject(fn()=>f2VerifyRequest($result['xml'],$crt,str_repeat('0',64)),'Native PHP rejects wrong pin');
+// Test response only: use common signing internals, never send or record as fiscal acceptance.
+$serverId='123e4567-e89b-12d3-a456-426614174000';
+$response='<eiz:EvidentirajNaplatuOdgovor xmlns:eiz="'.F2_EIZ_NS.'" eiz:id="resp-ci"><eiz:datumVrijemeSlanja>2026-12-05T10:00:00.0000</eiz:datumVrijemeSlanja><eiz:Odgovor><eiz:idZahtjeva>'.$serverId.'</eiz:idZahtjeva><eiz:prihvacenZahtjev>true</eiz:prihvacenZahtjev></eiz:Odgovor></eiz:EvidentirajNaplatuOdgovor>';
+$reply=f2SignProfile($response,$pem,$crt,true)['xml'];
+$r=f2InspectResponse($reply,'EvidentirajNaplatuZahtjev',$crt,$pin);
+f2Check($r['reported_accepted']&&$r['server_request_id']===$serverId&&!$r['correlated'],'Signed response verified but not correlated');
+f2Reject(fn()=>f2InspectResponse($reply,'EvidentirajOdbijanjeZahtjev',$crt,$pin),'Wrong response operation rejected');
+f2Reject(fn()=>f2InspectResponse(str_replace($serverId,'123e4567-e89b-12d3-a456-426614174001',$reply),'EvidentirajNaplatuZahtjev',$crt,$pin),'Tampered response UUID rejected');
+f2Reject(fn()=>f2InspectResponse($response,'EvidentirajNaplatuZahtjev',$crt,$pin),'Unsigned response rejected');

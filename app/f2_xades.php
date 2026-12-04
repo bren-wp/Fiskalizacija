@@ -81,7 +81,13 @@ function f2IssuerSerial(string $der):string {
  return base64_encode(f2DerWrap(0x30,f2DerWrap(0x30,f2DerWrap(0xa4,$issuer)).$serial));
 }
 function f2SignCandidate(string $xml,string $privatePem,string $certPem):array {
- $doc=f2Document($xml);$root=f2Root($doc);$ids=f2Ids($doc);
+ return f2SignProfile($xml,$privatePem,$certPem,false);
+}
+// Odgovorni profil koristi se isključivo u lokalnim testovima; nema mrežnog transporta.
+function f2SignProfile(string $xml,string $privatePem,string $certPem,bool $testResponse):array {
+ $doc=f2Document($xml);$root=$doc->documentElement;
+ if($testResponse){if(getenv('CI')!=='true'||PHP_SAPI!=='cli'||$root->namespaceURI!==F2_EIZ_NS||$root->localName!=='EvidentirajNaplatuOdgovor')throw new DomainException('Samo CI odgovor.');}else f2Root($doc);
+ $ids=f2Ids($doc);
  if($doc->getElementsByTagNameNS(F2_DS,'Signature')->length||$doc->getElementsByTagNameNS(F2_XADES,'SignedProperties')->length)throw new DomainException('Dokument već sadržava potpis.');
  $id=$root->getAttributeNS($root->namespaceURI,'id');
  if($id===''||!isset($ids[$id])||$ids[$id]!==$root)throw new DomainException('Nedostaje ID F2 zahtjeva.');

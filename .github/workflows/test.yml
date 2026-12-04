@@ -47,6 +47,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
       - run: python3 tools/verify_signatures.py --require-php
       - run: python3 tools/extract_kpd_codes.py
       - run: python3 tools/verify_interop.py --require-dom

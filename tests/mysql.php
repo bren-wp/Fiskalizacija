@@ -193,3 +193,25 @@ reject(fn()=>incomingArchive($c,$expenseViewer,$creditXml),'Viewer cannot archiv
 reject(fn()=>incomingDownload($c2,$u2,$cn),'CreditNote tenant isolation');
 incomingReview($c,$u,$cn,'reviewed','CI review');reject(fn()=>incomingReview($c,$u,$cn,'disputed','CI'),'CreditNote review remains immutable');
 ok(query('SELECT document_kind FROM incoming_document_details WHERE archive_id=?',[$inid])->fetchColumn()==='invoice','Invoice type persisted');
+
+require_once dirname(__DIR__).'/app/f2_outbox.php';
+for($i=0;$i<2;$i++)foreach(explode(';',file_get_contents(dirname(__DIR__).'/database/upgrade-0.21.0.sql')) as $sql)if(trim($sql)!=='')$d->exec($sql);
+$bp=preparationSnapshot(existingPreparation($c,$inv));
+$buyer='';for($digit=0;$digit<10;$digit++)if(oibValid('9876543210'.$digit)){$buyer='9876543210'.$digit;break;}
+$bp['buyer']['oib']=$buyer;
+$hr=['issue_time'=>'15:10:05','profile'=>'P1','operator_oib'=>'12345678903','operator_name'=>'CI operator','buyer_vat_confirmed'=>true,'seller_scheme'=>'9934','seller_endpoint'=>'12345678903','buyer_scheme'=>'9934','buyer_endpoint'=>$buyer];
+$src=str_replace([$bp['number'],'INTERNA PRIPREMA – NIJE IZDANI RAČUN – NE SLATI'],['CI-OUTBOX-001','Samo CI dokument'],ublPreview($bp,$hr));
+$f2id=f2StageInvoice($c,$u,$src,'I',$fp,$vk);
+$r=f2Candidate($c,$u,$f2id);
+ok($r['state']==='blocked'&&$r['source_xml']===$src,'F2 blocked candidate and exact source persisted');
+ok(f2StageInvoice($c,$u,$src,'I',$fp,$vk)===$f2id,'F2 stage idempotent');
+reject(fn()=>f2StageInvoice($c,$u,str_replace('Samo CI dokument','Promjena CI',$src),'I',$fp,$vk),'F2 changed source same identity rejected');
+reject(fn()=>f2Candidate($c2,$u2,$f2id),'F2 tenant isolation');
+reject(fn()=>f2StageInvoice($c,$operator,$src,'I',$fp,$vk),'F2 operator cannot stage');
+reject(fn()=>f2CancelCandidate($c,$operator,$f2id,'CI'),'F2 operator cannot cancel');
+query('UPDATE fiscal_f2_candidates SET request_xml=? WHERE id=?',['corrupt',$f2id]);reject(fn()=>f2Candidate($c,$u,$f2id),'F2 corrupt candidate blocked');
+query('UPDATE fiscal_f2_candidates SET request_xml=? WHERE id=?',[$r['request_xml'],$f2id]);
+f2CancelCandidate($c,$u,$f2id,'CI cancellation');
+ok(f2Candidate($c,$u,$f2id)['state']==='cancelled','F2 cancellation preserves archive');
+reject(fn()=>f2StageInvoice($c,$u,$src,'I',$fp,$vk),'F2 cancelled identity cannot silently restage');
+ok(incomingDownload($c,$expenseViewer,$legacyId)===$legacyXml,'F2 migration preserves old XML');
