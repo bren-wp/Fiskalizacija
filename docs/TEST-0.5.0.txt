@@ -1,0 +1,115 @@
+PASS OIB checksum
+PASS OIB invalid checksum
+PASS OIB format
+PASS Decimal comma
+PASS Quantity precision
+PASS Reject excessive precision
+PASS Reject negative
+PASS Reject maximum overflow
+PASS 25% VAT
+PASS 13% VAT
+PASS 5% VAT
+PASS Half up line rounding
+PASS Reject zero quantity
+PASS Reject unsupported VAT
+PASS Aggregate line amounts
+PASS Prevent VAT for non-VAT payer
+PASS Non-VAT draft
+PASS Reject malformed KPD
+PASS Reject empty lines
+PASS Reject excess lines
+PASS Leap day
+PASS Reject impossible date
+PASS HTML escaping
+PASS Fiscal transport fail closed
+24 checks passed.
+PASS HR IBAN checksum
+PASS Reject incorrect IBAN
+PASS Croatian IBAN scope
+PASS Quote sequence format
+PASS Reject zero sequence
+PASS Quote totals verified
+PASS Cannot issue invoice as quote
+PASS Reject modified totals
+PASS Snapshot integrity
+PASS Reject modified snapshot
+PASS PDF quote number
+PASS PDF HTML escaping
+PASS PDF Croatian text
+PASS PDF draft warning
+PASS RSA SHA256 real signature
+PASS RSA rejects modified message
+PASS Production fiscal transmission blocked
+SKIP DOM/XSD: missing PHP extension
+SKIP server PDF: Composer dependencies absent
+41 total checks passed.
+PASS Tax subtotal
+PASS Not an issued invoice
+PASS Internal numbering
+PASS Zero preparation sequence rejected
+PASS Quote cannot become invoice preparation
+PASS Missing buyer OIB rejected
+PASS Missing KPD rejected
+PASS Non-VAT scenario rejected
+PASS Integer XML decimal formatting
+PASS XML control character rejected
+PASS Escaped UBL party
+PASS UBL draft warning
+PASS UBL payable amount
+PASS No unverified HR CIUS claim
+PASS Preparation integrity
+PASS Preparation PDF label
+PASS XMLDSig unavailable fails closed
+SKIP XMLDSig integration: dependencies absent
+58 total checks passed (v0.3.0).
+PASS ZKI v2.7 RSA-SHA256 raw signature digest
+PASS ZKI binds invoice number
+PASS ZKI binds amount
+PASS Fiscal QR URL with ZKI
+PASS Fiscal QR URL with JIR and negative amount
+PASS Malformed JIR rejected
+PASS Impossible fiscal date rejected
+PASS Zero fiscal number rejected
+PASS Invalid premises rejected
+PASS Fiscal number format
+PASS Signed amount formatting
+PASS Random message UUID
+PASS CIS request calculated ZKI
+PASS CIS amount
+PASS CIS timestamp
+PASS CIS root reference
+PASS No fake JIR
+PASS Unsupported payment rejected
+PASS Vault authenticated roundtrip
+PASS Vault random nonce
+PASS Cross-company vault decrypt rejected
+PASS Cross-certificate vault decrypt rejected
+PASS Incorrect vault key rejected
+PASS Tampered vault rejected
+PASS Invalid vault key rejected
+PASS PKCS12 import and fingerprint
+PASS Wrong PKCS12 password rejected
+PASS Expired certificate rejected
+PASS CIS signing missing dependency fails closed
+SKIP CIS XMLDSig end-to-end: dependencies absent
+87 total checks passed (v0.4.0).
+PASS KPD historical version
+PASS KPD new version
+PASS KPD validity range
+PASS KPD checksum mismatch
+PASS KPD overlapping versions rejected
+92 total checks passed including KPD (v0.4.0).
+PASS First retry delay
+PASS Exponential retry delay
+PASS Invalid retry attempt
+PASS Confirmed no send can retry
+PASS Retry limit enforced
+PASS Unknown outcome cannot retry
+PASS Uncertain final attempt requires review
+PASS Pinned file verified
+PASS Changed integration file rejected
+PASS Fixed EDUC URL
+PASS Network disabled by default
+PASS Missing DOM fails closed
+SKIP signed response and SOAP integration: DOM absent
+104 total checks passed (v0.5.0).

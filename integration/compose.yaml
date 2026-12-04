@@ -1,0 +1,26 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ci-root-only
+      MYSQL_DATABASE: faktivo_ci
+      MYSQL_USER: faktivo_ci
+      MYSQL_PASSWORD: ci-only
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: [CMD, mysqladmin, ping, -h, localhost]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  verify:
+    build:
+      context: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ..:/source:ro
+    environment:
+      FAKTIVO_ENABLE_EDUC: 'NO'
+    command: [sh, /source/integration/verify.sh]

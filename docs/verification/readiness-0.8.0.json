@@ -1,0 +1,12 @@
+{
+    "php_pdo_mysql": false,
+    "php_dom": false,
+    "php_soap": false,
+    "php_curl": false,
+    "php_openssl": true,
+    "php_sodium": true,
+    "php_mbstring": false,
+    "composer_vendor": false,
+    "mysql_connection": false,
+    "production_enabled": false
+}

@@ -1,0 +1,6 @@
+PASS Java signed CIS request verified after serialization
+PASS Wrong public key rejected
+PASS Modified invoice amount rejected
+PASS Duplicate reference rejected
+PASS Java signed request against supplied CIS XSD
+BLOCK PHP XMLDSig: DOM/Composer unavailable

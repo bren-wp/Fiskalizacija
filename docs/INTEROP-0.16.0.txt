@@ -1,0 +1,7 @@
+PASS PHP XMLDSig independent Java verification
+PASS PHP OpenSSL + libxml canonical XML -> Java XMLDSig + XSD
+PASS Java XMLDSig -> PHP OpenSSL signature verification
+PASS Independent libxml reference digest
+PASS Modified invoice digest rejected
+PASS Modified SignedInfo rejected by PHP
+BLOCK real PHP DOM signed-root verification: extension missing

@@ -1,0 +1,16 @@
+/config.php
+*.p12
+*.pfx
+*.pem
+.env
+
+/vendor/
+
+/educ.config.php
+
+/faktivo-*.zip
+/faktivo-*.sha256
+/backup/
+*.key
+*.fbk
+__pycache__/
