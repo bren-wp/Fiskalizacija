@@ -16,7 +16,10 @@ function f2SchemaPath(string $ns):string {
 }
 function f2ValidateCandidate(string $xml):bool {
  $doc=f2Document($xml);$r=f2Root($doc);f2Ids($doc);
- $path=f2SchemaPath($r->namespaceURI);
+ return f2ValidateSchemaDocument($doc,$r->namespaceURI);
+}
+function f2ValidateSchemaDocument(DOMDocument $doc,string $ns):bool {
+ $path=f2SchemaPath($ns);
  $old=libxml_use_internal_errors(true);
  try{return $doc->schemaValidate($path);}
  finally{libxml_clear_errors();libxml_use_internal_errors($old);}

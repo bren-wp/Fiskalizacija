@@ -216,3 +216,28 @@ CREATE TABLE IF NOT EXISTS incoming_document_details (
  original_reference VARCHAR(120) NULL,
  FOREIGN KEY(archive_id) REFERENCES incoming_xml_archive(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS fiscal_f2_candidates (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ company_id BIGINT UNSIGNED NOT NULL,
+ created_by BIGINT UNSIGNED NOT NULL,
+ direction ENUM('I','U') NOT NULL,
+ identity_sha256 CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ source_sha256 CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ source_xml MEDIUMBLOB NOT NULL,
+ request_id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ request_xml MEDIUMBLOB NOT NULL,
+ request_sha256 CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ certificate_fingerprint CHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+ state ENUM('blocked','cancelled') NOT NULL DEFAULT 'blocked',
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ cancelled_at TIMESTAMP NULL,
+ cancelled_by BIGINT UNSIGNED NULL,
+ cancel_reason VARCHAR(255) NULL,
+ UNIQUE KEY f2_identity(company_id,direction,identity_sha256),
+ UNIQUE KEY f2_request_id(request_id),
+ FOREIGN KEY(company_id) REFERENCES companies(id),
+ FOREIGN KEY(created_by) REFERENCES users(id),
+ FOREIGN KEY(cancelled_by) REFERENCES users(id),
+ FOREIGN KEY(company_id,certificate_fingerprint) REFERENCES fiscal_demo_certificates(company_id,fingerprint)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
