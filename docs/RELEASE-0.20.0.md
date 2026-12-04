@@ -13,4 +13,4 @@ Izvor: [F2 tehnička specifikacija v1.17, poglavlje 11](https://porezna.gov.hr/f
 Nedovršeno: službeni F2 XSD/WSDL, stvarni EDUC, izdavanje računa, fiskalizacija ulaznih i izlaznih eRačuna, AMS/MPS, porezni obrasci, naplata pretplata i potpuni oporavak aplikacije.
 
 ## Službeni izvori
-Oba paketa preuzeta su u CI-u i pregledana. Uvoze se isključivo potvrđeni SHA-256 izvori. PHP validira potpisanu naplatu i odbijanje prema službenom eIzvještavanje XSD-u. Izlazni i ulazni eFiskalizacija poslovni mapper nije dovršen. Puni XAdES ETSI test i stvarni prihvat i dalje predstoje.
+Oba paketa preuzeta su u CI-u i pregledana. Uvoze se isključivo potvrđeni SHA-256 izvori. PHP validira potpisanu naplatu i odbijanje prema službenom eIzvještavanje XSD-u. Dodan je ograničen mapper ulaznih i izlaznih UBL Invoice 380 dokumenata s EUR, P1, C62 i standardnim PDV-om. Potpisane poruke obaju smjerova prolaze službeni XSD ako CI potvrdi. Kompleksni računi ostaju nepodržani. Puni XAdES ETSI test i stvarni prihvat i dalje predstoje.

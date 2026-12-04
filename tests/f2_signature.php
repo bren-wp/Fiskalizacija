@@ -31,3 +31,22 @@ $reject=eizPreview('rejection',['seller'=>'12345678903','buyer'=>$buyer,'referen
 $rejectSigned=f2SignCandidate($reject,$pem,$crt);
 f2Check(f2ValidateCandidate($rejectSigned['xml']),'Signed rejection passes official eIzvjestavanje XSD');
 f2Check(is_file(f2SchemaPath(F2_NS)),'Pinned eFiskalizacija schema present');
+
+require dirname(__DIR__).'/app/f2_invoice.php';
+$p=['purpose'=>'internal_preparation','number'=>'PR-2026-000001','issue_date'=>'2026-12-04','due_date'=>'2026-12-19','seller'=>['oib'=>'12345678903','name'=>'CI seller','address'=>'Test 1','city'=>'Zadar','iban'=>'HR1210010051863000160'],'buyer'=>['oib'=>$buyer,'name'=>'CI buyer','address'=>'Test 2','city'=>'Split'],'lines'=>[['name'=>'CI service','qty'=>1000,'price'=>10000,'vat'=>25,'net'=>10000,'tax'=>2500,'gross'=>12500,'kpd'=>'62.10.11']],'totals'=>['net'=>10000,'tax'=>2500,'gross'=>12500],'vat_groups'=>[25=>['net'=>10000,'tax'=>2500]]];
+$hr=['issue_time'=>'15:10:05','profile'=>'P1','operator_oib'=>'12345678903','operator_name'=>'CI operator','buyer_vat_confirmed'=>true,'seller_scheme'=>'9934','seller_endpoint'=>'12345678903','buyer_scheme'=>'9934','buyer_endpoint'=>$buyer];
+$internal=ublPreview($p,$hr);
+$external=str_replace(['PR-2026-000001','INTERNA PRIPREMA – NIJE IZDANI RAČUN – NE SLATI'],['CI-F2-001','Samo CI dokument'],$internal);
+$now=new DateTimeImmutable('2026-12-05 10:00:00',new DateTimeZone('Europe/Zagreb'));
+foreach(['I'=>'12345678903','U'=>$buyer] as $dir=>$owner){
+ $mapped=f2InvoicePreview($external,$owner,$dir,$now,'req-efis-'.$dir);
+ f2Check(!$mapped['transport_allowed']&&$mapped['source_sha256']===hash('sha256',$external),'Fiscal mapping retains source hash and blocks transport '.$dir);
+ f2Check(str_contains($mapped['xml'],'<efis:vrstaERacuna>'.$dir.'</efis:vrstaERacuna>'),'Fiscal direction '.$dir);
+ $signed=f2SignCandidate($mapped['xml'],$pem,$crt);
+ f2Check(f2ValidateCandidate($signed['xml']),'Signed fiscal mapping passes official eFiskalizacija XSD '.$dir);
+ file_put_contents($argv[1].'/fiscal-'.$dir.'.xml',$signed['xml']);
+}
+file_put_contents($argv[1].'/rejection.xml',$rejectSigned['xml']);
+f2Reject(fn()=>f2InvoicePreview($internal,'12345678903','I',$now,'req-internal'),'Internal draft fiscalization blocked');
+f2Reject(fn()=>f2InvoicePreview($external,$buyer,'I',$now,'req-foreign'),'Wrong fiscal direction owner rejected');
+f2Reject(fn()=>f2InvoicePreview(str_replace('125.00','126.00',$external),'12345678903','I',$now,'req-total'),'Changed UBL totals rejected');

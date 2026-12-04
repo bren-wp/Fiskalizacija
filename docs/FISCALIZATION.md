@@ -12,3 +12,5 @@ Sljedeći preduvjeti: službeni XSD/WSDL paketi [eFiskalizacija](https://porezna
 PHP potpisni kandidat u `app/f2_xades.php` i neovisni Java XMLDSig test. Potpis ne omogućuje transport. Preuzimanje službenih F2 paketa odvojeno je od pouzdanog uvoza; CI artefakt služi za ručni pregled i potvrdu hash vrijednosti.
 
 Službeni izvori: [provenijencija i ovisnosti](F2-SOURCES.md). `f2ValidateCandidate()` provjerava stvarnu XSD shemu i lokalni XMLDSig import; transport nije omogućen.
+
+`f2InvoicePreview()` mapira postojeći UBL 380 u odvojene smjerove I/U. Strogi ograničeni profil P1, domaći PDV obveznici, EUR, C62, standardne stope; odbija interne pripreme, složene porezne iznose i pogrešnog obveznika. HR validator KPD snimka vrijedi samo za 2026. Priprema nije potvrda izdavanja ni službene fiskalizacije.

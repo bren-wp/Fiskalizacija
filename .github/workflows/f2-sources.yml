@@ -23,26 +23,3 @@ jobs:
           path: ${{ runner.temp }}/faktivo-f2/
           if-no-files-found: error
           retention-days: 7
-
-  import-reviewed:
-    needs: inventory
-    if: github.event_name == 'push' && github.ref == 'refs/heads/faktivo/v0.20.0'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: faktivo/v0.20.0
-      - uses: actions/download-artifact@v4
-        with:
-          name: f2-official-source-review
-          path: ${{ runner.temp }}/reviewed-f2
-      - name: Uvezi isključivo prethodno pregledane SHA-256 izvore
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 tools/install_f2_sources.py "$RUNNER_TEMP/reviewed-f2"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add resources/official/f2
-          if ! git diff --cached --quiet; then git commit -m "Import reviewed official F2 schema and WSDL bytes"; git push origin HEAD:refs/heads/faktivo/v0.20.0; fi

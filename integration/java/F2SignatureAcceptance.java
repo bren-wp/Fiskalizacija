@@ -33,6 +33,7 @@ public class F2SignatureAcceptance {
   Path dir=Path.of(args[0]);X509Certificate cert;
   try(var in=Files.newInputStream(dir.resolve("cert.pem"))){cert=(X509Certificate)CertificateFactory.getInstance("X.509").generateCertificate(in);}
   if(!verify(dir.resolve("signed.xml"),cert))throw new AssertionError("Java rejected PHP XAdES XMLDSig");
+  for(String name:new String[]{"rejection.xml","fiscal-I.xml","fiscal-U.xml"})if(!verify(dir.resolve(name),cert))throw new AssertionError("Java rejected "+name);
   if(verify(dir.resolve("tampered.xml"),cert)||verify(dir.resolve("properties.xml"),cert))throw new AssertionError("Tampered reference accepted");
   System.out.println("PASS Java independently verifies both PHP XAdES references; body and properties tampering rejected");
  }
