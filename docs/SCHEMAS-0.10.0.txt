@@ -1,0 +1,12 @@
+PASS integritet 30 datoteka
+educ ['https://cistest.apis-it.hr:8449/FiskalizacijaServiceTest'] ['http://e-porezna.porezna-uprava.hr/fiskalizacija/2012/services/FiskalizacijaService/racuni']
+prod ['https://cistest.apis-it.hr:8449/FiskalizacijaServiceTest'] ['http://e-porezna.porezna-uprava.hr/fiskalizacija/2012/services/FiskalizacijaService/racuni']
+BLOCK PROD: priloženi WSDL pokazuje na EDUC
+PASS XSD educ FiskalizacijaSchema.xsd
+PASS odbijen nevaljani XML educ
+PASS XSD prod FiskalizacijaSchema.xsd
+PASS odbijen nevaljani XML prod
+PASS XSD ubl UBL-Invoice-2.1.xsd
+PASS odbijen nevaljani XML ubl
+PASS kompilacija CreditNote XSD
+BLOCK HR CIUS: potreban XSLT2 Schematron procesor; pravila nisu izvršena

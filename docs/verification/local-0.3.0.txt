@@ -1,0 +1,79 @@
+PHP 8.4.24 (cli) (built: Jul 31 2026 05:11:11) (NTS)
+PASS OIB checksum
+PASS OIB invalid checksum
+PASS OIB format
+PASS Decimal comma
+PASS Quantity precision
+PASS Reject excessive precision
+PASS Reject negative
+PASS Reject maximum overflow
+PASS 25% VAT
+PASS 13% VAT
+PASS 5% VAT
+PASS Half up line rounding
+PASS Reject zero quantity
+PASS Reject unsupported VAT
+PASS Aggregate line amounts
+PASS Prevent VAT for non-VAT payer
+PASS Non-VAT draft
+PASS Reject malformed KPD
+PASS Reject empty lines
+PASS Reject excess lines
+PASS Leap day
+PASS Reject impossible date
+PASS HTML escaping
+PASS Fiscal transport fail closed
+24 checks passed.
+PASS HR IBAN checksum
+PASS Reject incorrect IBAN
+PASS Croatian IBAN scope
+PASS Quote sequence format
+PASS Reject zero sequence
+PASS Quote totals verified
+PASS Cannot issue invoice as quote
+PASS Reject modified totals
+PASS Snapshot integrity
+PASS Reject modified snapshot
+PASS PDF quote number
+PASS PDF HTML escaping
+PASS PDF Croatian text
+PASS PDF draft warning
+PASS RSA SHA256 real signature
+PASS RSA rejects modified message
+PASS Production fiscal transmission blocked
+SKIP DOM/XSD: missing PHP extension
+SKIP server PDF: Composer dependencies absent
+41 total checks passed.
+PASS Tax subtotal
+PASS Not an issued invoice
+PASS Internal numbering
+PASS Zero preparation sequence rejected
+PASS Quote cannot become invoice preparation
+PASS Missing buyer OIB rejected
+PASS Missing KPD rejected
+PASS Non-VAT scenario rejected
+PASS Integer XML decimal formatting
+PASS XML control character rejected
+PASS Escaped UBL party
+PASS UBL draft warning
+PASS UBL payable amount
+PASS No unverified HR CIUS claim
+PASS Preparation integrity
+PASS Preparation PDF label
+PASS XMLDSig unavailable fails closed
+SKIP XMLDSig integration: dependencies absent
+58 total checks passed (v0.3.0).
+No syntax errors detected in app/ubl.php
+No syntax errors detected in app/pdf.php
+No syntax errors detected in app/documents.php
+No syntax errors detected in app/fiscal.php
+No syntax errors detected in app/actions.php
+No syntax errors detected in app/core.php
+No syntax errors detected in app/invoices.php
+No syntax errors detected in app/xmlsign.php
+No syntax errors detected in public/index.php
+No syntax errors detected in bin/provision.php
+No syntax errors detected in bin/upgrade.php
+No syntax errors detected in tests/mysql.php
+No syntax errors detected in tests/run.php
+PASS JavaScript syntax

@@ -1,0 +1,344 @@
+Faktivo v0.12.0-alpha – lokalna verifikacija
+PHP 8.4.24 (cli) (built: Jul 31 2026 05:11:11) (NTS)
+--- PHP tests ---
+PASS OIB checksum
+PASS OIB invalid checksum
+PASS OIB format
+PASS Decimal comma
+PASS Quantity precision
+PASS Reject excessive precision
+PASS Reject negative
+PASS Reject maximum overflow
+PASS 25% VAT
+PASS 13% VAT
+PASS 5% VAT
+PASS Half up line rounding
+PASS Reject zero quantity
+PASS Reject unsupported VAT
+PASS Aggregate line amounts
+PASS Prevent VAT for non-VAT payer
+PASS Non-VAT draft
+PASS Reject malformed KPD
+PASS Reject empty lines
+PASS Reject excess lines
+PASS Leap day
+PASS Reject impossible date
+PASS HTML escaping
+PASS Fiscal transport fail closed
+24 checks passed.
+PASS HR IBAN checksum
+PASS Reject incorrect IBAN
+PASS Croatian IBAN scope
+PASS Quote sequence format
+PASS Reject zero sequence
+PASS Quote totals verified
+PASS Cannot issue invoice as quote
+PASS Reject modified totals
+PASS Snapshot integrity
+PASS Reject modified snapshot
+PASS PDF quote number
+PASS PDF HTML escaping
+PASS PDF Croatian text
+PASS PDF draft warning
+PASS RSA SHA256 real signature
+PASS RSA rejects modified message
+PASS Production fiscal transmission blocked
+SKIP DOM/XSD: missing PHP extension
+SKIP server PDF: Composer dependencies absent
+41 total checks passed.
+PASS Tax subtotal
+PASS Not an issued invoice
+PASS Internal numbering
+PASS Zero preparation sequence rejected
+PASS Quote cannot become invoice preparation
+PASS Missing buyer OIB rejected
+PASS Missing KPD rejected
+PASS Non-VAT scenario rejected
+PASS Integer XML decimal formatting
+PASS XML control character rejected
+PASS Escaped UBL party
+PASS UBL draft warning
+PASS UBL payable amount
+PASS No unverified HR CIUS claim
+PASS Preparation integrity
+PASS Preparation PDF label
+PASS XMLDSig unavailable fails closed
+SKIP XMLDSig integration: dependencies absent
+58 total checks passed (v0.3.0).
+PASS ZKI v2.7 RSA-SHA256 raw signature digest
+PASS ZKI binds invoice number
+PASS ZKI binds amount
+PASS Fiscal QR URL with ZKI
+PASS Fiscal QR URL with JIR and negative amount
+PASS Malformed JIR rejected
+PASS Impossible fiscal date rejected
+PASS Zero fiscal number rejected
+PASS Invalid premises rejected
+PASS Fiscal number format
+PASS Signed amount formatting
+PASS Random message UUID
+PASS CIS request calculated ZKI
+PASS CIS amount
+PASS CIS timestamp
+PASS CIS root reference
+PASS No fake JIR
+PASS Unsupported payment rejected
+PASS Vault authenticated roundtrip
+PASS Vault random nonce
+PASS Cross-company vault decrypt rejected
+PASS Cross-certificate vault decrypt rejected
+PASS Incorrect vault key rejected
+PASS Tampered vault rejected
+PASS Invalid vault key rejected
+PASS PKCS12 import and fingerprint
+PASS Wrong PKCS12 password rejected
+PASS Expired certificate rejected
+PASS CIS signing missing dependency fails closed
+SKIP CIS XMLDSig end-to-end: dependencies absent
+87 total checks passed (v0.4.0).
+PASS KPD historical version
+PASS KPD new version
+PASS KPD validity range
+PASS KPD checksum mismatch
+PASS KPD overlapping versions rejected
+92 total checks passed including KPD (v0.4.0).
+PASS First retry delay
+PASS Exponential retry delay
+PASS Invalid retry attempt
+PASS Confirmed no send can retry
+PASS Retry limit enforced
+PASS Unknown outcome cannot retry
+PASS Uncertain final attempt requires review
+PASS Pinned file verified
+PASS Changed integration file rejected
+PASS Fixed EDUC URL
+PASS Network disabled by default
+PASS Missing DOM fails closed
+SKIP signed response and SOAP integration: DOM absent
+104 total checks passed (v0.5.0).
+PASS Owner manages users
+PASS Owner fiscal permission
+PASS Operator writes
+PASS Operator settings denied
+PASS Operator fiscal denied
+PASS Viewer reads
+PASS Viewer write denied
+PASS Disabled denied
+PASS Unknown role denied
+PASS No implicit platform authority
+PASS Minimum batch
+PASS Maximum batch
+PASS Invalid scheduler batch "0"
+PASS Invalid scheduler batch "21"
+PASS Invalid scheduler batch "-1"
+PASS Invalid scheduler batch "1;foo"
+PASS Invalid scheduler batch "01"
+PASS Invalid scheduler batch ""
+PASS Disabled scheduler fails closed
+123 total checks passed (v0.6.0).
+PASS RFC 6238 vector 59
+PASS RFC 6238 vector 1111111109
+PASS RFC 6238 vector 1111111111
+PASS RFC 6238 vector 1234567890
+PASS RFC 6238 vector 2000000000
+PASS RFC 6238 vector 20000000000
+PASS RFC 4648 Base32 f
+PASS RFC 4648 Base32 fo
+PASS RFC 4648 Base32 foo
+PASS RFC 4648 Base32 foob
+PASS RFC 4648 Base32 fooba
+PASS RFC 4648 Base32 foobar
+PASS Current TOTP accepted
+PASS Previous TOTP accepted
+PASS Next TOTP accepted
+PASS Replay rejected
+PASS Malformed code rejected
+PASS Expired code rejected
+PASS MFA encrypted secret roundtrip
+PASS MFA unique nonce
+PASS MFA cross-user secret rejected
+PASS MFA cross-revision secret rejected
+PASS Wrong encryption key rejected
+PASS Tampered MFA secret rejected
+PASS Missing MFA key fails closed
+PASS MFA session accepted
+PASS Password-only platform session denied
+PASS Revoked session denied
+PASS Idle timeout
+PASS Absolute timeout
+PASS Legacy session denied
+PASS Unenrolled platform session denied
+155 total checks passed (v0.7.0).
+PASS Recovery digest length
+PASS Recovery digest deterministic
+PASS Recovery digest user bound
+PASS Recovery digest revision bound
+PASS Recovery digest key bound
+PASS Invalid recovery code rejected
+PASS Recovery session allowed for regular user
+PASS Recovery session denied for superadmin
+163 total checks passed (v0.8.0).
+PASS Official CIS schema located
+PASS CIS schema and dependency pinned
+PASS Reject modified imported signature schema
+PASS Reject missing imported signature schema
+PASS Reject unapproved EDUC WSDL before parsing
+SKIP official PHP signed XSD acceptance
+168 total checks passed (v0.10.0).
+PASS Platform session without explicit TOTP method denied
+169 total checks passed (v0.10.0).
+PASS Pinned HR validator code membership count
+PASS Known KPD from supplied rules
+PASS Reject unknown KPD membership
+PASS Do not apply March 2026 list to 2027
+PASS Do not backdate March 2026 validator
+PASS HR candidate issue time
+PASS HR candidate process
+PASS HR candidate customization
+PASS HR candidate endpoints
+PASS HR candidate operator
+PASS HR candidate buyer VAT identifier
+PASS HR candidate KPD scheme
+PASS HR candidate retains internal warning
+PASS Invalid HR time rejected
+PASS Unconfirmed buyer VAT rejected
+PASS Invalid operator OIB rejected
+PASS Unknown KPD cannot enter HR candidate
+186 total checks passed (v0.11.0).
+PASS Complete 3359 code membership verified
+PASS Incomplete descriptive catalogue rejected
+PASS Extra invalid code rejected
+PASS 2027 catalogue requires updated source
+190 total checks passed (v0.11.0 final).
+PASS Bundled descriptive KPD matches official rule code set
+PASS Croatian name from supplied workbook
+PASS Trim source code trailing whitespace
+PASS Preserve Excel mathematical symbol
+PASS No automatic extension to 2027
+PASS Unicode case insensitive lookup
+PASS Exact code lookup
+PASS Search is literal not regex injection
+PASS Search refuses expired bundled catalogue
+PASS No use before baseline
+PASS 2027 expected code count
+PASS 2027 add/remove codes
+PASS 2027 amendment operation counts
+PASS 2026 cannot pass 2027 code checks
+PASS 2027 exact code/date validation
+PASS 2027 missing code rejected
+PASS Multiple standard VAT rates
+PASS Reject modified VAT amounts
+PASS Reject inconsistent group rounding
+PASS Unknown KPD cannot be locked into preparation
+PASS Future preparation blocked pending reviewed catalogue
+211 total checks passed (v0.12.0).
+--- PHP syntax ---
+No syntax errors detected in app/user_panel.php
+No syntax errors detected in app/invoices.php
+No syntax errors detected in app/fiscal_scheduler.php
+No syntax errors detected in app/cis_response.php
+No syntax errors detected in app/core.php
+No syntax errors detected in app/fiscal_outbox.php
+No syntax errors detected in app/kpd_repository.php
+No syntax errors detected in app/cis.php
+No syntax errors detected in app/actions.php
+No syntax errors detected in app/mfa.php
+No syntax errors detected in app/xmlsign.php
+No syntax errors detected in app/cis_sign.php
+No syntax errors detected in app/cis_schemas.php
+No syntax errors detected in app/fiscal.php
+No syntax errors detected in app/kpd_validator.php
+No syntax errors detected in app/pdf.php
+No syntax errors detected in app/kpd_bundled.php
+No syntax errors detected in app/fiscal_delivery.php
+No syntax errors detected in app/certificate_vault.php
+No syntax errors detected in app/documents.php
+No syntax errors detected in app/kpd_catalog.php
+No syntax errors detected in app/access.php
+No syntax errors detected in app/cis_educ_transport.php
+No syntax errors detected in app/ubl.php
+No syntax errors detected in app/tax_summary.php
+No syntax errors detected in public/index.php
+No syntax errors detected in bin/platform-admin.php
+No syntax errors detected in bin/fiscal-delivery.php
+No syntax errors detected in bin/kpd-check.php
+No syntax errors detected in bin/provision.php
+No syntax errors detected in bin/kpd-import.php
+No syntax errors detected in bin/fiscal-scheduler.php
+No syntax errors detected in bin/fiscal-demo.php
+No syntax errors detected in bin/mfa.php
+No syntax errors detected in bin/upgrade.php
+No syntax errors detected in bin/kpd-install-bundled.php
+No syntax errors detected in bin/readiness.php
+No syntax errors detected in tests/mysql.php
+No syntax errors detected in tests/interop_crypto.php
+No syntax errors detected in tests/run.php
+--- JavaScript ---
+PASS
+--- Python ---
+test_kpd (__main__.Tools.test_kpd) ... ok
+test_schema (__main__.Tools.test_schema) ... ok
+test_source_allowlist (__main__.Tools.test_source_allowlist) ... ok
+test_zip_inventory (__main__.Tools.test_zip_inventory) ... ok
+test_zip_symlink (__main__.Tools.test_zip_symlink) ... ok
+test_zip_traversal (__main__.Tools.test_zip_traversal) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.005s
+
+OK
+test_future_builder (__main__.Catalog.test_future_builder) ... ok
+test_hashes_and_crosscheck (__main__.Catalog.test_hashes_and_crosscheck) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.091s
+
+OK
+--- schemas ---
+PASS integritet 30 datoteka
+educ ['https://cistest.apis-it.hr:8449/FiskalizacijaServiceTest'] ['http://e-porezna.porezna-uprava.hr/fiskalizacija/2012/services/FiskalizacijaService/racuni']
+prod ['https://cistest.apis-it.hr:8449/FiskalizacijaServiceTest'] ['http://e-porezna.porezna-uprava.hr/fiskalizacija/2012/services/FiskalizacijaService/racuni']
+BLOCK PROD: priloženi WSDL pokazuje na EDUC
+PASS XSD educ FiskalizacijaSchema.xsd
+PASS odbijen nevaljani XML educ
+PASS XSD prod FiskalizacijaSchema.xsd
+PASS odbijen nevaljani XML prod
+PASS XSD ubl UBL-Invoice-2.1.xsd
+PASS odbijen nevaljani XML ubl
+PASS kompilacija CreditNote XSD
+BLOCK HR CIUS: potreban XSLT2 Schematron procesor; pravila nisu izvršena
+--- XMLDSig ---
+PASS Java signed CIS request verified after serialization
+PASS Wrong public key rejected
+PASS Modified invoice amount rejected
+PASS Duplicate reference rejected
+PASS Java signed request against supplied CIS XSD
+BLOCK PHP XMLDSig: DOM/Composer unavailable
+PASS PHP XMLDSig independent Java verification
+PASS PHP OpenSSL + libxml canonical XML -> Java XMLDSig + XSD
+PASS Java XMLDSig -> PHP OpenSSL signature verification
+PASS Independent libxml reference digest
+PASS Modified invoice digest rejected
+PASS Modified SignedInfo rejected by PHP
+BLOCK real PHP DOM signed-root verification: extension missing
+--- UBL ---
+PASS HR candidate official UBL XSD (not Schematron)
+XSD only; HR Schematron not executed
+--- readiness ---
+{
+    "php_pdo_mysql": false,
+    "php_dom": false,
+    "php_soap": false,
+    "php_curl": false,
+    "php_openssl": true,
+    "php_sodium": true,
+    "php_mbstring": false,
+    "composer_vendor": false,
+    "mysql_connection": false,
+    "production_enabled": false
+}
+readiness exit=1
+--- HR full runtime ---
+PASS HR candidate official UBL XSD (not Schematron)
+BLOCK: nedostaje mvn
+HR runtime exit=1

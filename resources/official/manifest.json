@@ -1,0 +1,56 @@
+{
+  "educ": {
+    "archive": "Fiskalizacija-WSDL-EDUC_v1.10(1).zip",
+    "sha256": "1b6faf82f70defedf82f962a2182dc0a9427935c6a819e8695be041f4df2abeb",
+    "files": {
+      "educ/Fiskalizacija-WSDL-EDUC_v1.10/Fiskalizacija-WSDL-EDUC_v1.10/Release notes.txt": "2e97c081ee9f2d1501e8ccd916c73b844c38afe69c8db6b07587543e3ed945ff",
+      "educ/Fiskalizacija-WSDL-EDUC_v1.10/Fiskalizacija-WSDL-EDUC_v1.10/schema/FiskalizacijaSchema.xsd": "cb353823699e5f84f22f8b3bc7092c9442b7750edc95f10df7f650001dbb0a4c",
+      "educ/Fiskalizacija-WSDL-EDUC_v1.10/Fiskalizacija-WSDL-EDUC_v1.10/schema/xmldsig-core-schema.xsd": "b5dc8ff871278af321723ce0ea0489ee8a3b95e282254f9fd774f91ed4fc0932",
+      "educ/Fiskalizacija-WSDL-EDUC_v1.10/Fiskalizacija-WSDL-EDUC_v1.10/wsdl/FiskalizacijaService.wsdl": "3f6afbf077925b0f9c88318fc340ab7ffd26d4e95cb8b1a638005e7622304570"
+    }
+  },
+  "prod": {
+    "archive": "Fiskalizacija-WSDL-PROD_v1.10(1).zip",
+    "sha256": "5552464d9128dccfe33efd9961ffd001a98ed0e8a268e1737ff0eb64d9a0f401",
+    "files": {
+      "prod/Fiskalizacija-WSDL-PROD_v1.10/Fiskalizacija-WSDL-PROD_v1.10/Release notes.txt": "e322b3cf44a322095e4bf13e1df6c90a4825cf13d72fe71ece9ae249e7f9cb80",
+      "prod/Fiskalizacija-WSDL-PROD_v1.10/Fiskalizacija-WSDL-PROD_v1.10/schema/FiskalizacijaSchema.xsd": "cb353823699e5f84f22f8b3bc7092c9442b7750edc95f10df7f650001dbb0a4c",
+      "prod/Fiskalizacija-WSDL-PROD_v1.10/Fiskalizacija-WSDL-PROD_v1.10/schema/xmldsig-core-schema.xsd": "b5dc8ff871278af321723ce0ea0489ee8a3b95e282254f9fd774f91ed4fc0932",
+      "prod/Fiskalizacija-WSDL-PROD_v1.10/Fiskalizacija-WSDL-PROD_v1.10/wsdl/FiskalizacijaService.wsdl": "533aa4b0396ba4f1221e7faa4b756dbfb5b7e3b23c360fc76b768cfa81c2ade2"
+    }
+  },
+  "ubl": {
+    "archive": "UBL2.1 eRačun(1).zip",
+    "sha256": "549ced211d2b463db0e5821ed9e604580140aa1870ee8636d207206d872c8388",
+    "files": {
+      "ubl/UBL2.1 eRačun/XsdUbl/common/CCTS_CCT_SchemaModule-2.1.xsd": "d5fcf183b62d1e23021f1f62a5b129c9e1ef1fc7c451cf3d2f23e3fe5a8efbfd",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/HRExtensionAggregateComponents-1.xsd": "c5aae7d62509029a987156ddc563972bdc4326658b43c6c424002efecfff275f",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-CommonAggregateComponents-2.1.xsd": "2fd76c6bead543354c01bc40eab3e8188c25ee96b2a902456522ec6bab8b483e",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-CommonBasicComponents-2.1.xsd": "0e71e086fbacb274b385fed385e29d7678ff9af6201f2975c3b51c298f51743a",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-CommonExtensionComponents-2.1.xsd": "03a502ef6e7feb617a4d570fbe1f8efe528c8bea71e95e6c07072ec4679974b3",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-CommonSignatureComponents-2.1.xsd": "4b1712f409695448e05288209792eef1980a5833fb13157b4b49d36ccc8a37a0",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-CoreComponentParameters-2.1.xsd": "884dfb162e341ba7c67fce002c5f04af6082b4901e53777322463dbb81cf69f4",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-ExtensionContentDataType-2.1.xsd": "11ca9bb07afd1745dc97599a6d82deb5daf0180b8c06f366fdac1ffb1c6ada1d",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-QualifiedDataTypes-2.1.xsd": "1a6182be542088f70d0351bbee1186d6b44ef86fac9a580622928ec989e558a9",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-SignatureAggregateComponents-2.1.xsd": "f54c70a5c9f4892d553ad397cbda2affbf861fd56f095c9094e205613a403e83",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-SignatureBasicComponents-2.1.xsd": "28207e7f2727857318a18ba6890fc158f4ac04eee1697285865111b50e2fad40",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-UnqualifiedDataTypes-2.1.xsd": "dd5b4e58a49dad38f1ec72b9e0ac4913dcf51168886bb87e2335fb168736018b",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-XAdESv132-2.1.xsd": "6cb9e71bef4d0de3baf5d1fa4268898ece0245d60d0ce22e76af92b7602089a3",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-XAdESv132.xsd": "6deab2f5a7c68f033864df97e67e9a3eb46d680b2c8af532e13db578a3b598d1",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-XAdESv141-2.1.xsd": "dbeb8eb9cde28083521551e27044200fdfe20280bb666dd052cf0de294ae14d4",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-XAdESv141.xsd": "ec63afdf4f49e34f0cdf2ded2b87ade28f873d1de0d56039c0d52578bb40e8c3",
+      "ubl/UBL2.1 eRačun/XsdUbl/common/UBL-xmldsig-core-schema-2.1.xsd": "92fcf626208d0641846fea1e65c49e4e756cba6c61c77841da3492d30bc2b0cb",
+      "ubl/UBL2.1 eRačun/XsdUbl/maindoc/UBL-CreditNote-2.1.xsd": "6b1efca5933d07c78e3eeea86a5c8cb08328cfe11762686d397669020bcbc5f9",
+      "ubl/UBL2.1 eRačun/XsdUbl/maindoc/UBL-Invoice-2.1.xsd": "73a771d90790220181b0cb1a037b81b4baeea33c8bf2e3c8e12111090e644c6e"
+    }
+  },
+  "hr": {
+    "archive": "HRUBLSchematron_13032026-2(2).zip",
+    "sha256": "d6250b00b1cd385c835e3dd4c3abc71a683e9b890f04f41c0ae1e04f3c3e790c",
+    "files": {
+      "hr/HRUBLSchematron_13032026-2/HR-UBL-Schematron-Uputa.pdf": "704ccdc5c61b4a3ee8132d4ace958c41f238e358654b0e10dca6192d2e37c372",
+      "hr/HRUBLSchematron_13032026-2/HRUBLSchematron/codelist/HR-CIUS-EXT-EN16931-UBL-codes.sch": "9ea60aedc68eb46be421f277df7462780d16d1528e7f9a9bdd9ef2ac9123a41a",
+      "hr/HRUBLSchematron_13032026-2/HRUBLSchematron/HR-CIUS-EXT-EN16931-UBL.sch": "ec80647ffab65bb7d0c91f96aaa30fd1f9b50d8b59f1bee96d01cfed54d4bcc2"
+    }
+  }
+}

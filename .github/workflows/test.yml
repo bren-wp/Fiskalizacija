@@ -1,0 +1,46 @@
+name: Faktivo verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only
+          MYSQL_DATABASE: faktivo_ci
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, dom, mbstring, soap, curl, openssl, sodium
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer audit
+      - run: find app public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: |
+          php -r 'foreach (["pdo_mysql","dom","mbstring","soap","curl","openssl","sodium"] as $e) { if (!extension_loaded($e)) exit(1); } if (!is_file("vendor/autoload.php")) exit(1);'
+          php tests/run.php > /tmp/faktivo-tests.log
+          cat /tmp/faktivo-tests.log
+          if grep -q "^SKIP" /tmp/faktivo-tests.log; then exit 1; fi
+      - run: node --check public/assets/app.js
+      - run: |
+          php -r 'file_put_contents("config.php", "<?php return ".var_export(["dsn"=>"mysql:host=127.0.0.1;dbname=faktivo_ci;charset=utf8mb4","user"=>"root","password"=>"ci-only"],true).";");'
+          FAKTIVO_TEST_DB=1 php tests/mysql.php
+      - run: python3 -m pip install lxml
+      - run: python3 tests/test_tools.py
+      - run: python3 tests/test_catalog.py
+      - run: python3 tools/verify_bundles.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: python3 tools/verify_signatures.py --require-php
+      - run: python3 tools/extract_kpd_codes.py
+      - run: python3 tools/verify_interop.py --require-dom
+      - run: python3 tools/verify_hr.py

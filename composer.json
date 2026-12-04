@@ -1,0 +1,13 @@
+{
+  "name": "brendigo/faktivo",
+  "description": "Faktivo \u2014 poslovni dokumenti",
+  "require": {
+    "php": ">=8.2",
+    "dompdf/dompdf": "^3.1",
+    "robrichards/xmlseclibs": "^3.1"
+  },
+  "config": {
+    "allow-plugins": false,
+    "sort-packages": true
+  }
+}

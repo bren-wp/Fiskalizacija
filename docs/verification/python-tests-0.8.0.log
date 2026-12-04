@@ -1,0 +1,11 @@
+test_kpd (__main__.Tools.test_kpd) ... ok
+test_schema (__main__.Tools.test_schema) ... ok
+test_source_allowlist (__main__.Tools.test_source_allowlist) ... ok
+test_zip_inventory (__main__.Tools.test_zip_inventory) ... ok
+test_zip_symlink (__main__.Tools.test_zip_symlink) ... ok
+test_zip_traversal (__main__.Tools.test_zip_traversal) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.005s
+
+OK

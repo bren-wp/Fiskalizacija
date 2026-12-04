@@ -1,0 +1,9 @@
+/config.php
+*.p12
+*.pfx
+*.pem
+.env
+
+/vendor/
+
+/educ.config.php

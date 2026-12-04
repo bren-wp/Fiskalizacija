@@ -1,0 +1,12 @@
+{
+  "state": "staged-not-trusted",
+  "files": {},
+  "errors": {
+    "cis-educ.zip": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
+    "cis-prod.zip": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
+    "hr-validator.bin": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
+    "ubl21.bin": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
+    "kpd-2025.html": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
+    "kpd-2027-amendment.html": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "xlsx_sha256": "06b81871a9b24e868246da9177fab6932910a4fb6f22d1bc6acfffcaab968f0d",
+  "tsv_sha256": "d6e2ba4ac045f3ac1131f05c354634f89ae3c6b41e209f77361ab81e1dfe9858",
+  "leaf_count": 3359,
+  "structure_count": 5828,
+  "hr_label_differences": 81,
+  "en_question_mark_count": 78,
+  "csv_sha256": "fd308f375f9fc751489e0cbc5b83cce535871b5f0ec90f931f8766ac2a75fc5e",
+  "json_sha256": "cb9388245624f6a412c8f9b8f09aa0bb0d8385da7bf6bd64b74211a2afea9670",
+  "valid_from": "2025-01-01",
+  "valid_to": "2026-12-31",
+  "source": "DZS KPD 2025; priloženi XLSX i KLASUS TSV; oznake uspoređene s HR validatorom 13.03.2026."
+}
