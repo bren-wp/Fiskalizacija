@@ -51,6 +51,12 @@ jobs:
       - run: python3 tools/extract_kpd_codes.py
       - run: python3 tools/verify_interop.py --require-dom
       - run: python3 tools/verify_hr.py
+      - name: PHP XAdES-B kandidat i neovisna Java XMLDSig provjera
+        run: |
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          php tests/f2_signature.php "$dir"
+          java integration/java/F2SignatureAcceptance.java "$dir"
 
   prerelease:
     needs: integration

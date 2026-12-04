@@ -1,0 +1,24 @@
+name: Službeni F2 izvori (privremena provjera)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/official_sources.py'
+      - '.github/workflows/f2-sources.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/official_sources.py "$RUNNER_TEMP/faktivo-f2" --only efiskalizacija.zip eizvjestavanje.zip
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f2-official-source-review
+          path: ${{ runner.temp }}/faktivo-f2/
+          if-no-files-found: error
+          retention-days: 7

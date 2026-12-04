@@ -3,6 +3,8 @@
 import argparse, hashlib, json, os, pathlib, ssl, urllib.request, urllib.parse, zipfile, stat, tempfile
 
 SOURCES = {
+    'efiskalizacija.zip': 'https://porezna.gov.hr/fiskalizacija/api/dokumenti/175',
+    'eizvjestavanje.zip': 'https://porezna.gov.hr/fiskalizacija/api/dokumenti/187',
     'cis-educ.zip': 'https://porezna-uprava.gov.hr/UserDocsImages/Fiskalizacija/Tehni%C4%8Dke%20specifikacije/Fiskalizacija-WSDL-EDUC_v1.10.zip',
     'cis-prod.zip': 'https://porezna-uprava.gov.hr/UserDocsImages/Fiskalizacija/Tehni%C4%8Dke%20specifikacije/Fiskalizacija-WSDL-PROD_v1.10.zip',
     'hr-validator.bin': 'https://porezna.gov.hr/fiskalizacija/api/dokumenti/197',

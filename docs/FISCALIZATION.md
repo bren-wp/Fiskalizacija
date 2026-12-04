@@ -7,3 +7,6 @@ F1: postojeći EDUC adapter, potpis RSA-SHA256 i XSD. Dodatna kontrola svih pore
 F2: UBL i HR Schematron su odvojeni od fiskalnih SOAP poruka. Novi eIzvještavanje modul generira nepotpisanu radnu pripremu naplate ili odbijanja, poglavlja 4 i 5, s eksplicitnim ograničenim hrvatskim profilom i EUR naplatom. Nema poziva mreži, nije fiskalna prijava. Prije stvarnog izvještavanja mora postojati fiskaliziran odgovarajući eRačun. Uvoz arhive nije dokaz fiskalizacije. Nema automatskog izvještavanja svih uplata ili internih prigovora. Računovodstveni kodovi plaćanja F2 T/O/Z nisu isti kao F1 G/K/T/O.
 
 Sljedeći preduvjeti: službeni XSD/WSDL paketi [eFiskalizacija](https://porezna.gov.hr/fiskalizacija/api/dokumenti/175) i [eIzvještavanje](https://porezna.gov.hr/fiskalizacija/api/dokumenti/187); provjera verzije i integriteta; XAdES-B potpis i pouzdani certifikati, identifikacija ovlaštenog obveznika; fiskalizacija ulaznih i izlaznih eRačuna, eIzvještavanje isporuke bez eRačuna, provjera ovlaštenja, zaseban transport i trajni statusi prihvata. Ne izjednačavati JIR s odgovorom F2.
+
+## v0.20.0
+PHP potpisni kandidat u `app/f2_xades.php` i neovisni Java XMLDSig test. Potpis ne omogućuje transport. Preuzimanje službenih F2 paketa odvojeno je od pouzdanog uvoza; CI artefakt služi za ručni pregled i potvrdu hash vrijednosti.
