@@ -42,7 +42,29 @@ Radne evidencije nisu službeni porezni obrasci. Prikazane mogućnosti zahtijeva
 Grafički pregled modula, nije snimka zaslona.
 
 <!-- verified-screenshots:start -->
-Stvarne snimke sučelja izrađuju se iz pokrenute aplikacije u izoliranoj MySQL bazi s testnim podacima, ne iz maketa. [CI provjere i artefakti](https://github.com/bren-wp/Fiskalizacija/actions).
+
+Stvarne snimke pokrenute aplikacije s isključivo testnim podacima (GitHub Actions).
+
+### Prijava
+
+<img src="docs/screenshots/01-prijava.png" alt="Prijava" width="900">
+
+### Nadzorna ploča
+
+<img src="docs/screenshots/02-pregled.png" alt="Nadzorna ploča" width="900">
+
+### Dokumenti
+
+<img src="docs/screenshots/03-dokumenti.png" alt="Dokumenti" width="900">
+
+### KPD šifrarnik
+
+<img src="docs/screenshots/04-kpd.png" alt="KPD šifrarnik" width="900">
+
+### Mobilni prikaz
+
+<img src="docs/screenshots/05-mobilni-pregled.png" alt="Mobilni prikaz" width="320">
+
 <!-- verified-screenshots:end -->
 
 ## Instalacija
