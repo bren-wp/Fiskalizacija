@@ -137,6 +137,10 @@ reject(fn()=>recurringToggle($c2,$u2,$rid2,false),'Cross-tenant recurring mutati
 recurringToggle($c,$u,$rid2,false);ok(recurringGenerate($c,$u,$rid2,'2099-12-31')===null,'Paused schedule never runs');
 supplierUpdate($c,$u,$supplier,['name'=>'Novi naziv','oib'=>'12345678903']);ok(query('SELECT name FROM suppliers WHERE id=?',[$supplier])->fetchColumn()==='Novi naziv','Supplier edited');
 reject(fn()=>supplierUpdate($c2,$u2,$supplier,['name'=>'Foreign']),'Foreign supplier edit denied');
+// Simulacija postojeće arhive prije nedestruktivne migracije.
+$legacyXml='legacy CI fixture';query('INSERT INTO incoming_xml_archive(company_id,supplier_oib,reference,issue_date,currency,xml_data,xml_sha256,created_by) VALUES(?,?,?,?,?,?,?,?)',[$c,'12345678903','CI-LEGACY','2026-12-04','EUR',$legacyXml,hash('sha256',$legacyXml),$u]);$legacyId=(int)$d->lastInsertId();
+for($i=0;$i<2;$i++)foreach(explode(';',file_get_contents(dirname(__DIR__).'/database/upgrade-0.19.0.sql')) as $sql)if(trim($sql)!=='')$d->exec($sql);
+ok(incomingDownload($c,$expenseViewer,$legacyId)===$legacyXml,'Incoming migration preserves existing archived bytes');
 $fixture=ublPreview(preparationSnapshot(existingPreparation($c,$inv)));$fixture=str_replace(['PR-2026-000001','INTERNA PRIPREMA – NIJE IZDANI RAČUN – NE SLATI'],['CI-INCOMING-001','CI test'], $fixture);
 $inid=incomingArchive($c,$u,$fixture);ok(incomingDownload($c,$expenseViewer,$inid)===$fixture,'Incoming exact XML archived');
 reject(fn()=>incomingArchive($c,$u,$fixture),'Incoming duplicate denied');reject(fn()=>incomingDownload($c2,$u2,$inid),'Foreign XML archive denied');
@@ -177,3 +181,15 @@ ok(count(businessExport($c,$expenseViewer,'cash_annual','2020-01')[1])===12,'Ann
 echo "MySQL v0.16.0 checks passed.\n";
 
 $epochBefore=sessionEpoch($operator);tenantSetRole($c,$u,$operator,'disabled');tenantSetRole($c,$u,$operator,'operator');ok(!sessionEpochValid(['role_epoch'=>$epochBefore],sessionEpoch($operator)),'Reactivation does not revive old session');
+
+require_once __DIR__.'/credit_note_fixture.php';
+$creditXml=creditNoteFixture($fixture,'CI-CN-001','CI-INCOMING-001');
+$cn=incomingArchive($c,$u,$creditXml);
+$detail=query('SELECT * FROM incoming_document_details WHERE archive_id=?',[$cn])->fetch();
+ok($detail['document_kind']==='credit_note'&&$detail['type_code']==='381'&&$detail['original_reference']==='CI-INCOMING-001','CreditNote persisted with reference');
+ok(incomingDownload($c,$expenseViewer,$cn)===$creditXml,'Original CreditNote bytes preserved');
+reject(fn()=>incomingArchive($c,$u,$creditXml),'Duplicate CreditNote rejected');
+reject(fn()=>incomingArchive($c,$expenseViewer,$creditXml),'Viewer cannot archive CreditNote');
+reject(fn()=>incomingDownload($c2,$u2,$cn),'CreditNote tenant isolation');
+incomingReview($c,$u,$cn,'reviewed','CI review');reject(fn()=>incomingReview($c,$u,$cn,'disputed','CI'),'CreditNote review remains immutable');
+ok(query('SELECT document_kind FROM incoming_document_details WHERE archive_id=?',[$inid])->fetchColumn()==='invoice','Invoice type persisted');

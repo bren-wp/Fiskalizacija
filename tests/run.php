@@ -247,3 +247,28 @@ check(!sessionEpochValid([],'initial'),'Pre-upgrade session rejected');
 check(!sessionEpochValid(['role_epoch'=>'initial'],str_repeat('a',64)),'Revoked role session rejected');
 check(!sessionEpochValid(['role_epoch'=>123],'initial'),'Invalid epoch type rejected');
 echo "$n total checks passed (v0.16.0 including session revocation).\n";
+
+require_once __DIR__.'/credit_note_fixture.php';
+if(class_exists('DOMDocument')){
+ $creditXml=creditNoteFixture($incomingFixture,'CI-CN-001','CI-INVOICE-001');
+ $creditMeta=incomingDocumentMetadata($creditXml,'12345678903');
+ check($creditMeta['kind']==='credit_note'&&$creditMeta['type_code']==='381'&&$creditMeta['original_reference']==='CI-INVOICE-001','CreditNote official XSD and reference acceptance');
+ rejects(fn()=>incomingDocumentMetadata($creditXml,'00000000000'),'CreditNote foreign recipient rejected');
+ rejects(fn()=>incomingDocumentMetadata(creditNoteFixture($incomingFixture,'CI-CN-001','CI-CN-001'),'12345678903'),'Self-referencing CreditNote rejected');
+ rejects(fn()=>incomingDocumentMetadata(str_replace('<cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode>','<cbc:CreditNoteTypeCode>999</cbc:CreditNoteTypeCode>',$creditXml),'12345678903'),'Unsupported credit note code rejected');
+ rejects(fn()=>incomingDocumentMetadata(preg_replace('~<cac:BillingReference>.*?</cac:BillingReference>~s','',$creditXml),'12345678903'),'Missing original reference rejected');
+ check(incomingKindLabel('credit_note','381')==='Odobrenje'&&incomingKindLabel('invoice','386')==='Račun za predujam','Incoming document labels');
+}
+echo "$n total checks passed (v0.19.0).\n";
+
+// Neovisni testovi roka valjanosti certifikata, bez mrežnog slanja.
+$preflightKey=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_RSA,'private_key_bits'=>2048]);
+$preflightCsr=openssl_csr_new(['commonName'=>'Faktivo CI only'],$preflightKey,['digest_alg'=>'sha256']);
+$preflightCert=openssl_csr_sign($preflightCsr,null,$preflightKey,1,['digest_alg'=>'sha256']);
+openssl_x509_export($preflightCert,$preflightPem);
+$preflightPin=openssl_x509_fingerprint($preflightCert,'sha256');$preflightInfo=openssl_x509_parse($preflightCert);
+check(cisTrustedCertificate($preflightPem,$preflightPin,$preflightInfo['validFrom_time_t']) instanceof OpenSSLAsymmetricKey,'Trusted RSA certificate accepted at validity start');
+rejects(fn()=>cisTrustedCertificate($preflightPem,$preflightPin,$preflightInfo['validFrom_time_t']-1),'Future certificate rejected');
+rejects(fn()=>cisTrustedCertificate($preflightPem,$preflightPin,$preflightInfo['validTo_time_t']),'Expired certificate rejected before sending');
+rejects(fn()=>cisTrustedCertificate($preflightPem,str_repeat('0',64)),'Untrusted certificate pin rejected');
+echo "$n total checks passed (v0.19.0 certificate preflight).\n";

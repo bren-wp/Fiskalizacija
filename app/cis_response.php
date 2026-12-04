@@ -15,6 +15,12 @@ function cisOne(DOMXPath $x,string $path,?DOMNode $context=null): DOMElement {
  $nodes=$x->query($path,$context);if(!$nodes||$nodes->length!==1||!($nodes[0] instanceof DOMElement))throw new DomainException('Neočekivana struktura XML odgovora.');return $nodes[0];
 }
 function cisB64(string $s):string {$v=base64_decode(preg_replace('/\s+/','',$s),true);if($v===false||$v==='')throw new DomainException('Neispravan Base64.');return $v;}
+// Ista provjera povjerenja prije slanja i kod prihvata XML odgovora.
+function cisTrustedCertificate(string $pem,string $fingerprint,?int $now=null): OpenSSLAsymmetricKey {
+ $now??=time();$cert=openssl_x509_read($pem);$info=$cert?openssl_x509_parse($cert):false;$pub=$cert?openssl_pkey_get_public($cert):false;$details=$pub?openssl_pkey_get_details($pub):false;
+ if(!$cert||!$info||!$details||$details['type']!==OPENSSL_KEYTYPE_RSA||$details['bits']<2048||$now<$info['validFrom_time_t']||$now>=$info['validTo_time_t']||!preg_match('/^[a-f0-9]{64}$/D',$fingerprint)||!hash_equals($fingerprint,openssl_x509_fingerprint($cert,'sha256')))throw new DomainException('Nepouzdan ili istekao certifikat.');
+ return $pub;
+}
 // Strogi lokalni profil; certifikat se dobavlja neovisno, nikada iz KeyInfo odgovora.
 // Ne prihvaća druge transformacije ni referencu na drugi element.
 function cisVerifySignedRoot(string $xml,string $rootName,string $trustedPem,string $fingerprint): DOMDocument {
@@ -27,8 +33,7 @@ function cisVerifySignedRoot(string $xml,string $rootName,string $trustedPem,str
  foreach(['./ds:CanonicalizationMethod'=>CIS_EXC,'./ds:SignatureMethod'=>CIS_RSA] as $path=>$algorithm){$n=cisOne($x,$path,$si);if($n->getAttribute('Algorithm')!==$algorithm||$x->query('./*',$n)->length)throw new DomainException('Nepodržan algoritam.');}
  $digest=cisOne($x,'./ds:DigestMethod',$ref);if($digest->getAttribute('Algorithm')!==CIS_SHA||$x->query('./*',$digest)->length)throw new DomainException('Nepodržan digest.');
  $t=cisOne($x,'./ds:Transforms',$ref);$ts=$x->query('./*',$t);if($ts->length!==2)throw new DomainException('Nepodržane transformacije.');foreach([CIS_DS.'enveloped-signature',CIS_EXC] as $i=>$a){if($ts[$i]->namespaceURI!==CIS_DS||$ts[$i]->localName!=='Transform'||$ts[$i]->getAttribute('Algorithm')!==$a||$x->query('./*',$ts[$i])->length)throw new DomainException('Nepodržane transformacije.');}
- $cert=openssl_x509_read($trustedPem);$info=$cert?openssl_x509_parse($cert):false;$pub=$cert?openssl_pkey_get_public($cert):false;$details=$pub?openssl_pkey_get_details($pub):false;
- if(!$cert||!$info||!$details||$details['type']!==OPENSSL_KEYTYPE_RSA||$details['bits']<2048||time()<$info['validFrom_time_t']||time()>=$info['validTo_time_t']||!preg_match('/^[a-f0-9]{64}$/D',$fingerprint)||!hash_equals($fingerprint,openssl_x509_fingerprint($cert,'sha256')))throw new DomainException('Nepouzdan certifikat odgovora.');
+ $pub=cisTrustedCertificate($trustedPem,$fingerprint);
  $canonical=$si->C14N(true,false);$signature=cisB64(cisOne($x,'./ds:SignatureValue',$s)->textContent);$expected=cisB64(cisOne($x,'./ds:DigestValue',$ref)->textContent);
  if($canonical===false||openssl_verify($canonical,$signature,$pub,OPENSSL_ALGO_SHA256)!==1)throw new DomainException('Neispravan digitalni potpis.');
  $r->removeChild($s);$body=$r->C14N(true,false);if($body===false||!hash_equals($expected,hash('sha256',$body,true)))throw new DomainException('Narušen integritet odgovora.');return $d;
