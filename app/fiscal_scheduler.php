@@ -13,5 +13,5 @@ function schedulerPreflight(array $c):void {
  foreach(['pdo_mysql','dom','curl','openssl','sodium'] as $ext)if(!extension_loaded($ext))throw new LogicException('Nedostaje obvezna PHP ekstenzija.');
  vaultKey(getenv('FAKTIVO_VAULT_KEY')?:'');
  educSoapAction(educPinnedFile($c['wsdl'],$c['wsdl_sha256']));educPinnedFile($c['schema'],$c['schema_sha256']);cisPinnedSchemas($c['schema']);$pem=educPinnedFile($c['response_cert'],$c['response_cert_file_sha256']);
- $cert=openssl_x509_read($pem);if(!$cert||!hash_equals($c['response_cert_fingerprint'],openssl_x509_fingerprint($cert,'sha256')))throw new DomainException('Certifikat odgovora nije potvrđen.');
+ cisTrustedCertificate($pem,$c['response_cert_fingerprint']);
 }

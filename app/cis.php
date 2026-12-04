@@ -3,6 +3,7 @@ declare(strict_types=1);
 // F1 v2.7: tehnička priprema, bez zakonskog izdavanja ili mrežnog slanja.
 require_once __DIR__.'/core.php';
 require_once __DIR__.'/ubl.php';
+require_once __DIR__.'/tax_summary.php';
 const CIS_NS='http://www.apis-it.hr/fin/2012/types/f73';
 function cisDate(string $v): DateTimeImmutable {
  $d=DateTimeImmutable::createFromFormat('!d.m.Y H:i:s',$v,new DateTimeZone('Europe/Zagreb'));
@@ -28,6 +29,8 @@ function cisUuid():string{$b=random_bytes(16);$b[6]=chr((ord($b[6])&15)|64);$b[8
 function cisRequest(array $p,string $oib,string $operator,string $date,string $number,string $space,string $device,string $payment,string $messageId,string $sent,OpenSSLAsymmetricKey $key):array {
  if(($p['purpose']??null)!=='internal_preparation'||!oibValid($oib)||!oibValid($operator)||($p['seller']['oib']??null)!==$oib||!($p['seller']['vat_payer']??false)||!in_array($payment,['G','K','T','O'],true)||!cisJirValid($messageId))throw new DomainException('Neispravni podaci EDUC zahtjeva.');
  cisNumber($number,$space,$device);$dt=cisDate($date);$st=cisDate($sent);if($st<$dt)throw new DomainException('Vrijeme poruke prethodi računu.');
+ $summary=standardTaxSummary($p['lines']);
+ if(($p['totals']??null)!==$summary['totals']||($p['vat_groups']??null)!==$summary['groups'])throw new DomainException('Narušen integritet porezne pripreme.');
  $groups=[];$gross=0;foreach($p['lines'] as $l){if(!in_array($l['vat'],[5,13,25],true))throw new DomainException('Nepodržana porezna kategorija.');$a=lineTotal($l['qty'],$l['price'],$l['vat']);foreach($a as $k=>$v)if($l[$k]!==$v)throw new DomainException('Neusklađena stavka.');$r=$l['vat'];$groups[$r]??=['net'=>0,'tax'=>0];$groups[$r]['net']+=$a['net'];$groups[$r]['tax']+=$a['tax'];$gross+=$a['gross'];}
  if($gross<=0||$gross!==$p['totals']['gross'])throw new DomainException('Neusklađen ukupan iznos.');
  $zki=cisZki($oib,$date,$number,$space,$device,$gross,$key);$tag=static fn($n,$v)=>'<tns:'.$n.'>'.xmlValue((string)$v).'</tns:'.$n.'>';

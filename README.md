@@ -18,7 +18,7 @@
 
 Faktivo objedinjuje pripremu poslovnih dokumenata, klijente, proizvode, dobavljače, naplate i troškove. Prilagođen je hrvatskom poslovanju, s jedinstvenim radnim prostorom na računalu i mobitelu.
 
-> **Dostupnost:** v0.18.0-alpha — razvojna verzija. Namijenjena isključivo izoliranom testnom okruženju. Zakonsko izdavanje i fiskalizacija stvarnih računa, službena razmjena eRačuna i naplata pretplata nisu dostupni. Ne unosite stvarne poslovne podatke.
+> **Dostupnost:** v0.19.0-alpha — razvojna verzija. Namijenjena isključivo izoliranom testnom okruženju. Zakonsko izdavanje i fiskalizacija stvarnih računa, službena razmjena eRačuna i naplata pretplata nisu dostupni. Ne unosite stvarne poslovne podatke.
 
 ## Što Faktivo nudi
 
@@ -28,7 +28,7 @@ Faktivo objedinjuje pripremu poslovnih dokumenata, klijente, proizvode, dobavlja
 | 👥 **Kontakti** | Klijenti, dobavljači, proizvodi i usluge |
 | 💳 **Naplata** | Evidencija vanjskih potraživanja, uplata, predujmova, odobrenja i povrata |
 | 📅 **Rasporedi** | Mjesečno generiranje periodičnih nacrta |
-| 📥 **Ulazni dokumenti** | Ručni uvoz UBL XML-a, arhiviranje i interna obrada |
+| 📥 **Ulazni dokumenti** | Ručni uvoz UBL računa i odobrenja (381), arhiviranje i interna obrada |
 | 📊 **Pregledi** | Mjesečne i godišnje radne evidencije i CSV izvoz |
 | 🔎 **KPD** | Hrvatski opisni katalog za 2025.–2026. i izmjene za 2027. |
 | 🔐 **Pristup** | Poslovne uloge, TOTP i odvojena administracija platforme |
@@ -112,7 +112,8 @@ docker compose -f integration/compose.yaml up --build --abort-on-container-exit 
 - [EDUC konfiguracija](docs/EDUC.md)
 - [Plan integracija](docs/INTEGRATIONS.md)
 - [Nadogradnje i sigurnosne kopije](docs/DEVELOPMENT-HISTORY.md)
-- [Status v0.18.0](docs/RELEASE-0.18.0.md)
+- [Status v0.19.0](docs/RELEASE-0.19.0.md)
+- [Prethodno izdanje v0.18.0](docs/RELEASE-0.18.0.md)
 - [Prethodno izdanje v0.17.0](docs/RELEASE-0.17.0.md)
 - [Prethodno izdanje v0.16.0](docs/RELEASE-0.16.0.md)
 - [Razvojna izdanja](https://github.com/bren-wp/Fiskalizacija/releases)
@@ -131,3 +132,5 @@ Izvor KPD podataka: Državni zavod za statistiku, KPD 2025 i izmjene NN 119/2026
 [MIT licenca](LICENSE)
 
 </div>
+
+[Tehnička dokumentacija F1/F2](docs/FISCALIZATION.md)
