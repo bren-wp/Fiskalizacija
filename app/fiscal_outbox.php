@@ -1,13 +1,19 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/documents.php';require_once __DIR__.'/cis_schemas.php';require_once __DIR__.'/cis_sign.php';require_once __DIR__.'/certificate_vault.php';
+// Zaključavanje subjekta koristi isti redoslijed kao promjene korisničkih uloga.
+function fiscalLockActor(int $company,int $actor):void {
+ if(!db()->inTransaction())throw new LogicException('Potrebna je aktivna transakcija.');
+ if(!query('SELECT id FROM companies WHERE id=? FOR UPDATE',[$company])->fetchColumn())throw new DomainException('Pristup nije dopušten.');
+ requireCompanyPermission($company,$actor,'fiscal');
+}
 function demoImport(int $company,int $actor,string $p12,string $password,string $key):string {
  requireCompanyPermission($company,$actor,'fiscal');$c=demoCertificate($p12,$password);$f=$c['fingerprint'];$sealed=vaultSeal(json_encode(['cert'=>$c['cert'],'private'=>$c['private']],JSON_THROW_ON_ERROR),$key,$company,$f);
- $d=db();$d->beginTransaction();try{query('INSERT INTO fiscal_demo_certificates(company_id,fingerprint,expires_at,sealed) VALUES(?,?,?,?)',[$company,$f,$c['expires'],$sealed]);audit($company,$actor,'fiscal.demo_certificate_imported');$d->commit();return $f;}catch(Throwable $x){if($d->inTransaction())$d->rollBack();throw $x;}
+ $d=db();$d->beginTransaction();try{fiscalLockActor($company,$actor);query('INSERT INTO fiscal_demo_certificates(company_id,fingerprint,expires_at,sealed) VALUES(?,?,?,?)',[$company,$f,$c['expires'],$sealed]);audit($company,$actor,'fiscal.demo_certificate_imported');$d->commit();return $f;}catch(Throwable $x){if($d->inTransaction())$d->rollBack();throw $x;}
 }
 function demoQueue(int $company,int $actor,int $draft,string $fingerprint,string $operator,string $space,string $device,string $payment,string $key,string $schema):int {
  requireCompanyPermission($company,$actor,'fiscal');cisNumber('1',$space,$device);$d=db();$d->beginTransaction();try{
- query('SELECT id FROM companies WHERE id=? FOR UPDATE',[$company]);
+ fiscalLockActor($company,$actor);
  $old=query('SELECT id FROM fiscal_demo_outbox WHERE company_id=? AND source_draft_id=?',[$company,$draft])->fetchColumn();if($old){$d->commit();return (int)$old;}
  $p=existingPreparation($company,$draft);if(!$p)throw new DomainException('Nedostaje interna priprema.');$payload=preparationSnapshot($p);
  $c=query('SELECT * FROM fiscal_demo_certificates WHERE company_id=? AND fingerprint=?',[$company,$fingerprint])->fetch();if(!$c||$c['expires_at']<=time())throw new DomainException('DEMO certifikat nije dostupan.');

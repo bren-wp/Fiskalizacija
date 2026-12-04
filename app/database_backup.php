@@ -11,7 +11,7 @@ function databaseBackupCommand(string $config,string $name):array {
  return ['mysqldump','--defaults-file='.backupClientConfig($config),'--single-transaction','--quick','--skip-lock-tables','--no-tablespaces','--set-gtid-purged=OFF','--skip-add-drop-table','--hex-blob','--default-character-set=utf8mb4',backupDatabaseName($name)];
 }
 function databaseRestoreCommand(string $config,string $name):array {
- return ['mysql','--defaults-file='.backupClientConfig($config),'--binary-mode','--default-character-set=utf8mb4',backupDatabaseName($name,true)];
+ return ['mysql','--defaults-file='.backupClientConfig($config),'--binary-mode','--local-infile=0','--skip-reconnect','--default-character-set=utf8mb4',backupDatabaseName($name,true)];
 }
 // Potpuna provjera autentičnosti prije uvoza; nije dopušten povrat u aktivnu bazu.
 function databaseBackupRun(string $mode,string $config,string $name,string $file,string $key):void {
