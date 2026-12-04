@@ -4,7 +4,7 @@ Faktivo okuplja pripremu računa i ponuda, adresar klijenata, dobavljače, napla
 
 **Verzija 0.16.0-alpha — lokalni razvojni paket. Nije namijenjen stvarnom izdavanju računa.** Podržano je spremanje nacrta, izdavanje numeriranih ponuda i zaključavanje internih B2B priprema s odvojenim brojačem i UBL XML pregledom (MySQL integracija još nije izvršno verificirana). Nema fiskalizacije, slanja eRačuna, pravno valjanog izdavanja računa ni automatske naplate.
 
-Aktualni status: [v0.16.0](docs/RELEASE-0.16.0.md). Povijesni odjeljci ispod opisuju prethodne verzije, ne trenutačnu spremnost.
+Aktualni status: [v0.16.0](RELEASE-0.16.0.md). Povijesni odjeljci ispod opisuju prethodne verzije, ne trenutačnu spremnost.
 
 ## Instalacija
 
@@ -22,7 +22,7 @@ Aktualni status: [v0.16.0](docs/RELEASE-0.16.0.md). Povijesni odjeljci ispod opi
 
 Pripremljeni su parametrizirani SQL upiti, CSRF, hashiranje lozinki, rotacija sesije nakon prijave, osnovno ograničenje pokušaja prijave po IP adresi, sigurnosna HTTP zaglavlja i izolacija upita po subjektu. Evidencija događaja nije kriptografski nepromjenjiva. Nisu provedeni penetracijski testovi, GDPR audit, oporavak baze ni provjera opterećenja. Ne unosite stvarne poslovne podatke dok se ne dovrši sigurnosna i funkcionalna provjera.
 
-Dodatna dokumentacija: [plan integracija](docs/INTEGRATIONS.md).
+Dodatna dokumentacija: [plan integracija](INTEGRATIONS.md).
 
 ## Nadogradnja s 0.1.0, 0.2.0, 0.3.0, 0.4.0 0.5.0 ili 0.6.0
 
@@ -34,7 +34,7 @@ Dodatna dokumentacija: [plan integracija](docs/INTEGRATIONS.md).
 
 IBAN provjera trenutačno je ograničena na hrvatske IBAN-e. SHA-256 arhive ponuda otkriva promjene zapisa, ali nije digitalni potpis ni zaštita od privilegiranog administratora baze. Generički XMLDSig adapter i novi CIS adapter koriste xmlseclibs; CIS adapter cilja profil v2.7, ali nije izvršno verificiran. Generički UBL 2.1 primjerak ne prolazi službenu HR CIUS/EXT provjeru u ovom okruženju. Nisu integrirani službeni WSDL/XSD paketi, HR CIUS validator, KPD katalog, API informacijskog posrednika niti stvarni certifikati. Vanjske ovisnosti nisu zaključane u composer.lock; ne distribuirati produkcijski dok se ne izradi i provjeri lockfile.
 
-[Izvještaj izdanja](docs/RELEASE-0.8.0.md) · [Lokalni EDUC postupak](docs/EDUC.md)
+[Izvještaj izdanja](RELEASE-0.8.0.md) · [Lokalni EDUC postupak](EDUC.md)
 
 ## Fiskalna priprema v0.4.0
 
@@ -42,7 +42,7 @@ Dodani su ZKI, sadržaj QR poveznice, priprema CIS XML zahtjeva, šifrirani trez
 
 ## Eksperimentalna EDUC dostava v0.5.0
 
-Trajni red, kontrolirani ponovni pokušaji prije slanja, ručno usklađivanje nejasnog ishoda, stroga provjera potpisa i ograničeni CLI SOAP transport. Isključen prema zadanim postavkama; službene sheme, stvarni certifikati i mrežni testovi nisu dostupni. Nije namijenjeno produkciji. Vidi [EDUC postupak](docs/EDUC.md).
+Trajni red, kontrolirani ponovni pokušaji prije slanja, ručno usklađivanje nejasnog ishoda, stroga provjera potpisa i ograničeni CLI SOAP transport. Isključen prema zadanim postavkama; službene sheme, stvarni certifikati i mrežni testovi nisu dostupni. Nije namijenjeno produkciji. Vidi [EDUC postupak](EDUC.md).
 
 ## Uloge i EDUC raspored v0.6.0
 
@@ -62,7 +62,7 @@ KPD šifrarnik sada je pretraživ u korisničkom sučelju prema nazivu/šifri i 
 
 ## Integracijsko okruženje i službeni izvori (0.8.0)
 
-- Upute: [INTEGRATION-0.8.0.md](docs/INTEGRATION-0.8.0.md).
+- Upute: [INTEGRATION-0.8.0.md](INTEGRATION-0.8.0.md).
 - Docker: `docker compose -f integration/compose.yaml up --build --abort-on-container-exit --exit-code-from verify` (prazna prolazna MySQL baza, nema izlaganja portova).
 - Službeni izvori: `python3 tools/official_sources.py /private/faktivo-sources-20261204` (novi privatni direktorij).
 - MFA kodovi za oporavak: `php bin/mfa.php recovery USER_ID CONFIRM-LOCAL-MFA` u privatnom terminalu uz aktualni TOTP. Osam jednokratnih kodova za obične korisnike; superadministratori ne mogu koristiti taj postupak.
@@ -70,7 +70,7 @@ KPD šifrarnik sada je pretraživ u korisničkom sučelju prema nazivu/šifri i 
 
 ## Službeni paketi (0.9.0)
 
-[Izvještaj](docs/RELEASE-0.9.0.md). Pokrenite `python3 tools/verify_bundles.py`. Produkcijsko slanje ostaje isključeno.
+[Izvještaj](RELEASE-0.9.0.md). Pokrenite `python3 tools/verify_bundles.py`. Produkcijsko slanje ostaje isključeno.
 
 ## Verifikacija 0.10.0
 
@@ -109,7 +109,7 @@ Nema nove SQL migracije. Produkcijsko izdavanje i fiskalizacija ostaju blokirani
 - Dodani dobavljači i interna evidencija troškova: ručni unos primljenih dokumenata, iznosi u centima, mjesečni pregled, zabrana duplikata po dobavljaču i referenci, poništavanje s razlogom bez brisanja. Poništavanje može obaviti vlasnik. Podaci nisu porezna knjiga ni evidencija naplate. Poništeni broj ostaje rezerviran; nema postupka zamjene zapisa s istim brojem. Nema uvoza ulaznih eRačuna.
 - Nadogradnja: sigurnosna kopija i provjera povrata, zaustavljanje pristupa, `php bin/upgrade.php` (dodaje `suppliers` i `expense_register`); zatim provjera u izoliranoj bazi. Stari dokumenti i postavke se ne prepisuju novom migracijom. MySQL testovi nisu izvršeni.
 - Superadministracija ima samo agregirane brojke dobavljača i troškova. Nema pristupa njihovom sadržaju preko tog pregleda.
-- Produkcijska fiskalizacija, zakonsko izdavanje i priprema računa od 2027. ostaju blokirani. Raniji odjeljci opisuju povijest izdanja; za aktualni status pogledajte [izvještaj v0.13.0](docs/RELEASE-0.13.0.md).
+- Produkcijska fiskalizacija, zakonsko izdavanje i priprema računa od 2027. ostaju blokirani. Raniji odjeljci opisuju povijest izdanja; za aktualni status pogledajte [izvještaj v0.13.0](RELEASE-0.13.0.md).
 
 ## Poslovni moduli v0.14.0
 
@@ -119,12 +119,12 @@ Nema nove SQL migracije. Produkcijsko izdavanje i fiskalizacija ostaju blokirani
 - Ulazni XML: ručni UBL Invoice uvoz uz XSD i provjeru OIB-a kupca, nije službeno zaprimanje.
 - Evidencije: korisnik s ulogom Čitanje / knjigovođa može pregledavati i izvesti radne evidencije. CSV nije službeni KPR, PO-SD, PDV ili eIzvještavanje.
 - Administracija: ručna dodjela paketa uz MFA. Nema automatske naplate ni primjene ograničenja paketa.
-- Sigurnosne kopije: [postupak šifriranja i oporavka](docs/BACKUP-0.14.0.md).
+- Sigurnosne kopije: [postupak šifriranja i oporavka](BACKUP-0.14.0.md).
 
 ## Poslovni moduli v0.15.0
 
-Evidencija primljenih predujmova, raspodjela na vanjske račune i evidentiranje vanjskih odobrenja s poviješću poništavanja. Odvojeni CSV izvozi, zajednička kontrola otvorenog iznosa i zaseban CLI za šifrirani MySQL izvoz i izolirani oporavak. Nije zakonsko izdavanje predujmova ili odobrenja. Prije uporabe obvezni su integracijski testovi. [Upute za sigurnosne kopije](docs/BACKUP-0.15.0.md).
+Evidencija primljenih predujmova, raspodjela na vanjske račune i evidentiranje vanjskih odobrenja s poviješću poništavanja. Odvojeni CSV izvozi, zajednička kontrola otvorenog iznosa i zaseban CLI za šifrirani MySQL izvoz i izolirani oporavak. Nije zakonsko izdavanje predujmova ili odobrenja. Prije uporabe obvezni su integracijski testovi. [Upute za sigurnosne kopije](BACKUP-0.15.0.md).
 
 ## Poslovni moduli v0.16.0
 
-Povrat neraspoređenog predujma s kontrolom salda, mjesečni i godišnji novčani promet, opoziv sesija nakon promjene uloge i dodatna zaštita privremenog SQL-a pri oporavku. Prije uporabe novog koda potrebna je migracija i izvršna provjera baze. Stare sesije prestaju vrijediti. [Detalji i ograničenja](docs/RELEASE-0.16.0.md).
+Povrat neraspoređenog predujma s kontrolom salda, mjesečni i godišnji novčani promet, opoziv sesija nakon promjene uloge i dodatna zaštita privremenog SQL-a pri oporavku. Prije uporabe novog koda potrebna je migracija i izvršna provjera baze. Stare sesije prestaju vrijediti. [Detalji i ograničenja](RELEASE-0.16.0.md).

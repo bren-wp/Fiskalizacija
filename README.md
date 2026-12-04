@@ -39,7 +39,11 @@ Radne evidencije nisu službeni porezni obrasci. Prikazane mogućnosti zahtijeva
 
 ![Arhitektura Faktivo](docs/images/faktivo-architecture.svg)
 
-Grafički pregled modula, nije snimka zaslona. Stvarne snimke sučelja izrađuju se iz pokrenute aplikacije u izoliranoj MySQL bazi s testnim podacima, ne iz maketa. [CI provjere i artefakti](https://github.com/bren-wp/Fiskalizacija/actions).
+Grafički pregled modula, nije snimka zaslona.
+
+<!-- verified-screenshots:start -->
+Stvarne snimke sučelja izrađuju se iz pokrenute aplikacije u izoliranoj MySQL bazi s testnim podacima, ne iz maketa. [CI provjere i artefakti](https://github.com/bren-wp/Fiskalizacija/actions).
+<!-- verified-screenshots:end -->
 
 ## Instalacija
 

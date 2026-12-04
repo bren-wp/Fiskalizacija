@@ -1,0 +1,83 @@
+name: Faktivo stvarne snimke sučelja
+on:
+  push:
+    branches: ['faktivo/import-v0.16.0']
+    paths-ignore:
+      - 'docs/screenshots/**'
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: visual-ci-only
+          MYSQL_DATABASE: faktivo_visual
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=15
+    env:
+      FAKTIVO_VISUAL_DB: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, dom, mbstring, soap, curl, openssl, sodium
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: |
+          php -r 'file_put_contents("config.php", "<?php return ".var_export(["dsn"=>"mysql:host=127.0.0.1;dbname=faktivo_visual;charset=utf8mb4","user"=>"root","password"=>"visual-ci-only"],true).";");'
+          php tests/visual_seed.php
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Snimi stvarno korisničko sučelje
+        run: |
+          php -S 127.0.0.1:8080 -t public > /tmp/faktivo-visual.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl --fail --silent http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          python3 tests/visual_capture.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faktivo-stvarne-snimke
+          path: docs/screenshots/*.png
+          if-no-files-found: error
+  publish:
+    needs: visual
+    if: github.event_name == 'push' && github.ref == 'refs/heads/faktivo/import-v0.16.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: faktivo/import-v0.16.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: faktivo-stvarne-snimke
+          path: docs/screenshots
+      - name: Dodaj samo verificirane snimke na istu granu
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("README.md")
+          s=p.read_text()
+          start="<!-- verified-screenshots:start -->"
+          end="<!-- verified-screenshots:end -->"
+          block=start+"\n\nStvarne snimke pokrenute aplikacije s isključivo testnim podacima (GitHub Actions).\n\n"
+          for name,label in [("01-prijava","Prijava"),("02-pregled","Nadzorna ploča"),("03-dokumenti","Dokumenti"),("04-kpd","KPD šifrarnik"),("05-mobilni-pregled","Mobilni prikaz")]:
+              img=Path("docs/screenshots")/(name+".png")
+              assert img.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+              block+=f"### {label}\n\n<img src=\"{img.as_posix()}\" alt=\"{label}\" width=\"{'320' if name.startswith('05') else '900'}\">\n\n"
+          block+=end
+          assert s.count(start)==1 and s.count(end)==1
+          p.write_text(s[:s.index(start)]+block+s[s.index(end)+len(end):])
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md docs/screenshots/*.png
+          if ! git diff --cached --quiet; then git commit -m "docs: add verified screenshots from isolated MySQL browser test"; git push origin HEAD:refs/heads/faktivo/import-v0.16.0; fi
