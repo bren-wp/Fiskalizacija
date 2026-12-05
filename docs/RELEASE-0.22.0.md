@@ -16,3 +16,5 @@ Kopirati f2-educ.config.example.php kao privatni f2-educ.config.php izvan public
 Nije izvršen stvarni EDUC poziv niti potvrđen stvarni format potpisa odgovora. Ograničeni XAdES profil može odbiti drukčije valjane potpise, koji ostaju u review. Nema automatskog pomirenja nejasnog ishoda. Službena provjera ovlaštenja, AMS/MPS, fiskalizacija svih dokumenata, F1 JIR, zakonsko izdavanje, porezni obrasci, SaaS naplata i potpuni oporavak aplikacije ostaju nedovršeni. Prije nadogradnje provjeriti backup i migraciju u izoliranoj bazi.
 
 Izvor: https://porezna.gov.hr/fiskalizacija/api/dokumenti/222 (v1.17, §5.7.1, §10.1, §11).
+
+Dodatni lokalni testovi provjeravaju potpisani SOAP odgovor eFiskalizacije, vremensku svježinu, nepouzdani pin i podudaranje pokušaja. Prazno SOAP zaglavlje je dopušteno; nepoznata zaglavlja nisu. Testni odgovor nije mrežni prihvat.

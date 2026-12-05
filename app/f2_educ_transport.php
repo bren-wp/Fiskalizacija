@@ -21,7 +21,10 @@ function f2EducExtract(string $xml,string $operation='EvidentirajERacunOdgovor')
  $d=f2Document($xml);$r=$d->documentElement;
  if($r->namespaceURI!==F2_SOAP||$r->localName!=='Envelope')throw new DomainException('Neispravan SOAP omotač.');
  // Ne prihvaća se nepoznato zaglavlje, SOAP Fault, ni više poruka.
- f2Children($r,[[F2_SOAP,'Body']]);$b=f2One($r,F2_SOAP,'Body');
+ $headers=$r->getElementsByTagNameNS(F2_SOAP,'Header');
+ if($headers->length===1){f2Children($r,[[F2_SOAP,'Header'],[F2_SOAP,'Body']]);$h=f2One($r,F2_SOAP,'Header');f2Children($h,[]);if(trim($h->textContent)!=='')throw new DomainException('Nepodržano SOAP zaglavlje.');}
+ else f2Children($r,[[F2_SOAP,'Body']]);
+ $b=f2One($r,F2_SOAP,'Body');
  f2Children($b,[[F2_NS,$operation]]);
  $node=f2One($b,F2_NS,$operation);
  $out=new DOMDocument('1.0','UTF-8');$out->appendChild($out->importNode($node,true));return $out->saveXML();
@@ -34,6 +37,17 @@ function f2EducConfig(array $c,int $company,string $fingerprint):string {
  cisTrustedCertificate($pem,$pin);$info=openssl_x509_parse($pem);
  if(($info['subject']['CN']??null)!=='fiskalcistest')throw new DomainException('Certifikat nije EDUC aplikativni certifikat.');
  f2EducAction();return $pem;
+}
+// Ove funkcije provjeravaju dokaze; same ne mogu promijeniti trajno stanje.
+function f2EducResponseEvidence(string $body,string $pem,string $pin,int $started,int $now):array {
+ $xml=f2EducExtract($body);$v=f2InspectResponse($xml,'EvidentirajERacunZahtjev',$pem,$pin);
+ $root=f2Document($xml)->documentElement;$stamp=f2One($root,F2_NS,'datumVrijemeSlanja')->textContent;
+ $t=(new DateTimeImmutable($stamp,new DateTimeZone('Europe/Zagreb')))->getTimestamp();
+ if($started>$now||$t<$started-300||$t>$now+300)throw new DomainException('Vrijeme odgovora nije povezano s pokušajem.');
+ return ['xml'=>$xml,'verified'=>$v];
+}
+function f2CheckAttempt(array $r,array $claim,int $started,int $now):void {
+ if($r['state']!=='review'||(int)$r['started_at']!==$started||(int)$r['lease_until']<=$now||!hash_equals((string)$r['lease_token'],$claim['token'])||!hash_equals($r['request_sha256'],$claim['sha256']))throw new DomainException('Pokušaj više nije povezan.');
 }
 final class F2EducWorker {
  // Jedini put koji evidentira mrežni odgovor. Nema ručnog uvoza rezultata kao prihvata.
@@ -55,8 +69,7 @@ final class F2EducWorker {
   try{
    $started=time();f2BeginNetwork($company,$actor,$id,$claim['token'],$started,$claim['sha256']);
    if(curl_exec($ch)===false||curl_getinfo($ch,CURLINFO_RESPONSE_CODE)!==200)throw new RuntimeException('Nepotvrđen EDUC ishod.');
-   $xml=f2EducExtract($body);
-   $v=f2InspectResponse($xml,'EvidentirajERacunZahtjev',$pem,$config['response_cert_fingerprint']);
+   $evidence=f2EducResponseEvidence($body,$pem,$config['response_cert_fingerprint'],$started,time());$xml=$evidence['xml'];$v=$evidence['verified'];
    // Synchronous HTTPS response only. UUID is server-assigned, never local request ID.
    return self::record($company,$actor,$id,$claim,$started,$xml,$v,$config['response_cert_fingerprint']);
   }finally{curl_close($ch);}
@@ -64,14 +77,10 @@ final class F2EducWorker {
  private static function record(int $company,int $actor,int $id,array $claim,int $started,string $xml,array $v,string $pin):array {
   return f2DeliveryTransaction($company,$actor,function()use($company,$actor,$id,$claim,$started,$xml,$v,$pin){
    $r=f2DeliveryLocked($company,$id);
-   if($r['state']!=='review'||(int)$r['started_at']!==$started||(int)$r['lease_until']<=time()||!hash_equals((string)$r['lease_token'],$claim['token'])||!hash_equals($r['request_sha256'],$claim['sha256']))throw new DomainException('Pokušaj više nije povezan.');
+   f2CheckAttempt($r,$claim,$started,time());
    $serverId=strtolower($v['server_request_id']);
    if(query('SELECT candidate_id FROM fiscal_f2_delivery WHERE server_request_id=?',[$serverId])->fetchColumn())throw new DomainException('Odgovor je već evidentiran.');
    $state=$v['reported_accepted']?'educ_reported_accepted':'educ_reported_rejected';
-   // Ne prihvaća stari, ponovno reproducirani odgovor. Vrijeme je iz potpisanog sadržaja.
-   $root=f2Document($xml)->documentElement;$stamp=f2One($root,F2_NS,'datumVrijemeSlanja')->textContent;
-   $t=(new DateTimeImmutable($stamp,new DateTimeZone('Europe/Zagreb')))->getTimestamp();
-   if($t<$started-300||$t>time()+300)throw new DomainException('Vrijeme odgovora nije povezano s pokušajem.');
    query('UPDATE fiscal_f2_delivery SET state=?,response_xml=?,response_sha256=?,server_request_id=?,response_cert_pin=?,lease_token=NULL,lease_until=NULL,last_code=? WHERE candidate_id=?',[$state,$xml,hash('sha256',$xml),$serverId,$pin,$v['error_code']??'verified_response',$id]);f2DeliveryEvent($id,$actor,$state,(int)$r['attempts']);
    return ['state'=>$state,'server_request_id'=>$serverId,'environment'=>'EDUC','production_fiscalized'=>false];
   });

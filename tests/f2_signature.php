@@ -77,3 +77,19 @@ f2Check(true,'SOAP wrapping preserves request signature');
 f2Reject(fn()=>f2EducExtract('<soap:Envelope xmlns:soap="'.F2_SOAP.'"><soap:Body><soap:Fault/></soap:Body></soap:Envelope>'),'SOAP Fault rejected');
 f2Reject(fn()=>f2EducExtract('<soap:Envelope xmlns:soap="'.F2_SOAP.'"><soap:Body/><soap:Body/></soap:Envelope>'),'Duplicate SOAP Body rejected');
 f2Reject(fn()=>f2EducEnvelope($result['xml']),'Unsupported reporting operation not transmitted');
+
+// Potpisani lokalni odgovor, bez mrežnog poziva, bez upisa statusa prihvata.
+$clock=time();$stamp=(new DateTimeImmutable('@'.$clock))->setTimezone(new DateTimeZone('Europe/Zagreb'))->format('Y-m-d\TH:i:s').'.0000';
+$fiscalReply='<efis:EvidentirajERacunOdgovor xmlns:efis="'.F2_NS.'" efis:id="ci-fiscal-response"><efis:datumVrijemeSlanja>'.$stamp.'</efis:datumVrijemeSlanja><efis:Odgovor><efis:idZahtjeva>'.$serverId.'</efis:idZahtjeva><efis:prihvacenZahtjev>true</efis:prihvacenZahtjev></efis:Odgovor></efis:EvidentirajERacunOdgovor>';
+$replySigned=f2SignProfile($fiscalReply,$pem,$crt,true)['xml'];
+$wrap=static function(string $xml):string{$d=f2Document($xml);return '<soap:Envelope xmlns:soap="'.F2_SOAP.'"><soap:Header/><soap:Body>'.$d->saveXML($d->documentElement).'</soap:Body></soap:Envelope>';};
+$body=$wrap($replySigned);
+$evidence=f2EducResponseEvidence($body,$crt,$pin,$clock-1,$clock+1);
+f2Check($evidence['verified']['reported_accepted']&&$evidence['verified']['server_request_id']===$serverId&&!$evidence['verified']['correlated'],'Signed fiscal SOAP response and timestamp verified');
+f2Reject(fn()=>f2EducResponseEvidence($body,$crt,$pin,$clock+400,$clock+401),'Old signed response rejected');
+f2Reject(fn()=>f2EducResponseEvidence($body,$crt,str_repeat('0',64),$clock-1,$clock+1),'Untrusted SOAP response rejected');
+f2Reject(fn()=>f2EducResponseEvidence($wrap(str_replace('>true<','>false<',$replySigned)),$crt,$pin,$clock-1,$clock+1),'Changed SOAP response rejected');
+$localClaim=['token'=>str_repeat('a',64),'sha256'=>hash('sha256',$wire)];
+$localRow=['state'=>'review','started_at'=>$clock,'lease_until'=>$clock+120,'lease_token'=>$localClaim['token'],'request_sha256'=>$localClaim['sha256']];
+f2CheckAttempt($localRow,$localClaim,$clock,$clock+1);f2Check(true,'Response attempt token and request hash match');
+foreach(['state'=>'retry','lease_token'=>str_repeat('b',64),'request_sha256'=>str_repeat('0',64),'started_at'=>$clock-1,'lease_until'=>$clock] as $field=>$val)f2Reject(fn()=>f2CheckAttempt(array_replace($localRow,[$field=>$val]),$localClaim,$clock,$clock+1),'Mismatched attempt '.$field.' rejected');
