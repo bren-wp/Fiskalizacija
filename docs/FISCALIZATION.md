@@ -17,3 +17,6 @@ Službeni izvori: [provenijencija i ovisnosti](F2-SOURCES.md). `f2ValidateCandid
 
 ## v0.21.0
 Trajna blokirana F2 arhiva i lokalna provjera potpisa. Odgovor ne mijenja stanje dokumenta: idZahtjeva je UUID koji dodjeljuje PU, ne lokalni ID. Vidi RELEASE-0.21.0.md.
+
+## v0.22.0
+Trajna F2 dostava i isključeni EDUC SOAP adapter za standardni eRačun. Neizvjesni ishod ostaje u review, bez automatskog ponavljanja. [Konfiguracija i ograničenja](RELEASE-0.22.0.md).

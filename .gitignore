@@ -14,3 +14,5 @@
 *.key
 *.fbk
 __pycache__/
+
+/f2-educ.config.php
