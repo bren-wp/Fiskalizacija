@@ -112,3 +112,8 @@ f2Reject(fn()=>f2AuthorizationInspect($authSigned,$crt,$pin,$buyer,$clock+400,$c
 f2Reject(fn()=>f2AuthorizationInspect($authReply,$crt,$pin,$buyer,$clock-1,$clock+1),'Unsigned authorization response rejected');
 $empty=str_replace('<eiz:ovlasteniOib>'.$buyer.'</eiz:ovlasteniOib>','',$authReply);
 f2Reject(fn()=>f2AuthorizationInspect(f2SignProfile($empty,$pem,$crt,true)['xml'],$crt,$pin,$buyer,$clock-1,$clock+1),'Empty authorization response fails pinned XSD');
+
+$authWire=$wrap($authSigned);
+$extracted=f2EducExtract($authWire,'OvlastenjaFiskalizacijeOdgovor');
+f2Check(f2AuthorizationInspect($extracted,$crt,$pin,$buyer,$clock-1,$clock+1)['oibs']===[$buyer],'SOAP extraction preserves authorization signature');
+f2Reject(fn()=>f2EducExtract($authWire),'Authorization response cannot masquerade as invoice response');

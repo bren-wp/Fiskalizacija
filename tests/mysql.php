@@ -262,3 +262,35 @@ reject(fn()=>f2SchedulerRun($c,$u,[],$vk,1),'Scheduler disabled by default');
 ok(f2SchedulerHistory($c,$u)===[],'Disabled scheduler creates no run');
 reject(fn()=>f2SchedulerHistory($c,$operator),'Scheduler history access enforced');
 ok(f2SchedulerLockName($c)!==f2SchedulerLockName($c2),'Scheduler distinct tenant locks');
+
+require_once dirname(__DIR__).'/app/f2_authorization.php';
+reject(fn()=>f2AuthorizationQuery($c,$u,[],$vk),'Authorization network requires explicit intermediary approval');
+// Izvršni scheduler test bez mrežnog prometa: certifikat odgovora je isključivo CI fixture,
+// a fingerprint klijenta ne pripada nijednom kandidatu. Nikada ne šaljemo testne podatke PU.
+if(getenv('CI')==='true'){
+ $schedKey=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_RSA,'private_key_bits'=>2048]);
+ $schedCsr=openssl_csr_new(['commonName'=>'fiskalcistest'],$schedKey,['digest_alg'=>'sha256']);
+ $schedCert=openssl_csr_sign($schedCsr,null,$schedKey,1,['digest_alg'=>'sha256']);
+ openssl_x509_export($schedCert,$schedPem);
+ $certFile=tempnam(sys_get_temp_dir(),'f2-scheduler-ci-');
+ if($certFile===false)throw new RuntimeException('CI certificate file unavailable');
+ file_put_contents($certFile,$schedPem);chmod($certFile,0600);
+ $emptyPin=str_repeat('0',64);
+ $cfg=['enabled'=>true,'scheduler_enabled'=>true,'environment'=>'EDUC','reviewed_demo_certificate'=>true,'company_id'=>$c,'client_fingerprint'=>$emptyPin,'response_cert'=>$certFile,'response_cert_fingerprint'=>openssl_x509_fingerprint($schedCert,'sha256')];
+ $oldEnv=getenv('FAKTIVO_ENABLE_F2_EDUC');
+ try{
+  putenv('FAKTIVO_ENABLE_F2_EDUC=YES');
+  ok(f2SchedulerDue($c,$u,$emptyPin,time(),5)===[],'CI scheduler fixture has no network candidates');
+  $dbc=require dirname(__DIR__).'/config.php';
+  $second=new PDO($dbc['dsn'],$dbc['user'],$dbc['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+  $lock=f2SchedulerLockName($c);$q=$second->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);ok((int)$q->fetchColumn()===1,'Separate connection holds scheduler lock');
+  try{ok(f2SchedulerRun($c,$u,$cfg,$vk,1)['state']==='busy','Concurrent scheduler skips locked tenant');}
+  finally{$q=$second->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);$q->fetchColumn();$second=null;}
+  query("INSERT INTO fiscal_f2_scheduler_runs(company_id,actor_id,state,started_at) VALUES(?,?,'running',?)",[$c,$u,time()-600]);
+  $oldRun=(int)$d->lastInsertId();
+  $done=f2SchedulerRun($c,$u,$cfg,$vk,1);
+  ok($done['state']==='completed'&&$done['selected']===0&&$done['processed']===0,'Actual empty scheduler run completed without network');
+  ok(query('SELECT state FROM fiscal_f2_scheduler_runs WHERE id=?',[$oldRun])->fetchColumn()==='interrupted','Interrupted scheduler recovered persistently');
+  ok(f2SchedulerHistory($c,$u)[0]['state']==='completed'&&f2SchedulerHistory($c2,$u2)===[],'Scheduler run history persisted and tenant scoped');
+ }finally{if($oldEnv===false)putenv('FAKTIVO_ENABLE_F2_EDUC');else putenv('FAKTIVO_ENABLE_F2_EDUC='.$oldEnv);unlink($certFile);}
+}

@@ -39,3 +39,31 @@ function f2AuthorizationCandidate(?string $oib,string $private,string $cert):arr
  $r=f2SignCandidate(f2AuthorizationPreview($oib,new DateTimeImmutable(),'req-'.cisUuid()),$private,$cert);
  f2VerifyRequest($r['xml'],$cert,$r['certificate_sha256']);return $r;
 }
+
+// Samo eksplicitno odobren EDUC dohvat za vlastiti poslovni subjekt.
+// Ne pohranjuje popis drugih klijenata posrednika i ne mijenja lokalne ovlasti.
+function f2AuthorizationQuery(int $company,int $actor,array $config,string $key):array {
+ requireCompanyPermission($company,$actor,'fiscal');
+ if(($config['reviewed_intermediary']??false)!==true)throw new DomainException('Potrebno je potvrditi status informacijskog posrednika.');
+ $pin=(string)($config['client_fingerprint']??'');$pem=f2EducConfig($config,$company,$pin);f2AuthorizationAction();
+ $scope=(string)query('SELECT oib FROM companies WHERE id=?',[$company])->fetchColumn();
+ if(!oibValid($scope))throw new DomainException('Neispravan OIB subjekta.');
+ $stored=query('SELECT sealed,expires_at FROM fiscal_demo_certificates WHERE company_id=? AND fingerprint=?',[$company,$pin])->fetch();
+ if(!$stored||$stored['expires_at']<=time())throw new DomainException('DEMO certifikat nije dostupan.');
+ $bundle=json_decode(vaultOpen($stored['sealed'],$key,$company,$pin),true,512,JSON_THROW_ON_ERROR);
+ if(!hash_equals($pin,openssl_x509_fingerprint($bundle['cert'],'sha256')))throw new DomainException('Pogrešan certifikat.');
+ $r=f2AuthorizationCandidate($scope,$bundle['private'],$bundle['cert']);unset($bundle);
+ $envelope=f2AuthorizationEnvelope($r['xml']);
+ $ch=curl_init(F2_EDUC_URL);if($ch===false)throw new RuntimeException('cURL nije dostupan.');
+ $body='';
+ try{
+  if(!curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$envelope,CURLOPT_HTTPHEADER=>['Content-Type: text/xml; charset=utf-8','SOAPAction: ""'],CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_SSLVERSION=>CURL_SSLVERSION_TLSv1_2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROXY=>'',CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>35,CURLOPT_WRITEFUNCTION=>static function($h,string $chunk)use(&$body):int{if(strlen($body)+strlen($chunk)>2000000)return 0;$body.=$chunk;return strlen($chunk);}]))throw new RuntimeException('cURL konfiguracija nije uspjela.');
+  requireCompanyPermission($company,$actor,'fiscal');$started=time();
+  if(curl_exec($ch)===false||curl_getinfo($ch,CURLINFO_RESPONSE_CODE)!==200)throw new RuntimeException('Nepotvrđen EDUC ishod.');
+  $v=f2AuthorizationInspect(f2EducExtract($body,'OvlastenjaFiskalizacijeOdgovor'),$pem,$config['response_cert_fingerprint'],$scope,$started,time());
+  requireCompanyPermission($company,$actor,'fiscal');
+  audit($company,$actor,'fiscal.f2_authorization_inspected',$company);
+  // Sinkrona veza s mrežnim pozivom, bez kriptografski potpisanog request ID-a.
+  return $v+['environment'=>'EDUC','same_https_exchange'=>true];
+ }finally{curl_close($ch);}
+}
