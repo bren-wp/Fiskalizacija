@@ -3,6 +3,7 @@
 // Ne uključivati dok nije potvrđeno pravo uporabe, OIB i testna namjena certifikata.
 return [
  'enabled'=>false,
+ 'scheduler_enabled'=>false,
  'environment'=>'EDUC',
  'reviewed_demo_certificate'=>false,
  'company_id'=>0,

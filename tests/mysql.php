@@ -244,3 +244,21 @@ for($n=1;$n<=5;$n++){$l=f2Claim($c,$u,$di4,$clock);ok($l['attempt']===$n,'F2 ret
 ok(f2DeliveryStatus($c,$u,$di4)['state']==='blocked'&&f2Claim($c,$u,$di4,$clock)===null,'F2 retry limit enforced');
 ok(f2EducAction()===''&&str_starts_with(f2EducEnvelope($r['request_xml']),'<soap:Envelope'),'Pinned F2 SOAP action and envelope');
 reject(fn()=>F2EducWorker::send($c,$u,$di4,[],$vk),'F2 disabled network configuration rejected');
+
+require_once dirname(__DIR__).'/app/f2_scheduler.php';
+for($i=0;$i<2;$i++)foreach(explode(';',file_get_contents(dirname(__DIR__).'/database/upgrade-0.23.0.sql')) as $sql)if(trim($sql)!=='')$d->exec($sql);
+$sd=f2StageInvoice($c,$u,str_replace('CI-OUTBOX-001','CI-OUTBOX-006',$src),'I',$fp,$vk);f2Enqueue($c,$u,$sd);
+ok(f2SchedulerDue($c,$u,$fp,3000,5)===[$sd],'Scheduler selects only eligible queued candidate');
+ok(f2SchedulerDue($c,$u,str_repeat('0',64),3000,5)===[],'Scheduler certificate isolation');
+ok(f2SchedulerDue($c2,$u2,$fp,3000,5)===[],'Scheduler tenant isolation');
+reject(fn()=>f2SchedulerDue($c,$operator,$fp,3000,5),'Scheduler unauthorized actor denied');
+reject(fn()=>f2SchedulerDue($c,$u,$fp,3000,6),'Scheduler bounded batch');
+$sl=f2Claim($c,$u,$sd,3000);
+ok(f2SchedulerDue($c,$u,$fp,3119,5)===[],'Scheduler excludes active lease');
+ok(f2SchedulerDue($c,$u,$fp,3120,5)===[$sd],'Scheduler discovers expired lease');
+f2Claim($c,$u,$sd,3120);
+ok(f2SchedulerDue($c,$u,$fp,9999,5)===[],'Scheduler never selects review');
+reject(fn()=>f2SchedulerRun($c,$u,[],$vk,1),'Scheduler disabled by default');
+ok(f2SchedulerHistory($c,$u)===[],'Disabled scheduler creates no run');
+reject(fn()=>f2SchedulerHistory($c,$operator),'Scheduler history access enforced');
+ok(f2SchedulerLockName($c)!==f2SchedulerLockName($c2),'Scheduler distinct tenant locks');
