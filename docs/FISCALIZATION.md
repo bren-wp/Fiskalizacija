@@ -20,3 +20,6 @@ Trajna blokirana F2 arhiva i lokalna provjera potpisa. Odgovor ne mijenja stanje
 
 ## v0.22.0
 Trajna F2 dostava i isključeni EDUC SOAP adapter za standardni eRačun. Neizvjesni ishod ostaje u review, bez automatskog ponavljanja. [Konfiguracija i ograničenja](RELEASE-0.22.0.md).
+
+## v0.23.0
+Cron F2 raspored i potpisana radna priprema ovlaštenja. [Konfiguracija i ograničenja](RELEASE-0.23.0.md).

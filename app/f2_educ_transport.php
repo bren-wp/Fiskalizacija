@@ -25,8 +25,9 @@ function f2EducExtract(string $xml,string $operation='EvidentirajERacunOdgovor')
  if($headers->length===1){f2Children($r,[[F2_SOAP,'Header'],[F2_SOAP,'Body']]);$h=f2One($r,F2_SOAP,'Header');f2Children($h,[]);if(trim($h->textContent)!=='')throw new DomainException('Nepodržano SOAP zaglavlje.');}
  else f2Children($r,[[F2_SOAP,'Body']]);
  $b=f2One($r,F2_SOAP,'Body');
- f2Children($b,[[F2_NS,$operation]]);
- $node=f2One($b,F2_NS,$operation);
+ $ns=match($operation){'EvidentirajERacunOdgovor'=>F2_NS,'OvlastenjaFiskalizacijeOdgovor'=>F2_EIZ_NS,default=>throw new DomainException('Nepodržana operacija odgovora.')};
+ f2Children($b,[[$ns,$operation]]);
+ $node=f2One($b,$ns,$operation);
  $out=new DOMDocument('1.0','UTF-8');$out->appendChild($out->importNode($node,true));return $out->saveXML();
 }
 function f2EducConfig(array $c,int $company,string $fingerprint):string {

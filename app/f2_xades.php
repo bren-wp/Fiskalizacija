@@ -86,7 +86,7 @@ function f2SignCandidate(string $xml,string $privatePem,string $certPem):array {
 // Odgovorni profil koristi se isključivo u lokalnim testovima; nema mrežnog transporta.
 function f2SignProfile(string $xml,string $privatePem,string $certPem,bool $testResponse):array {
  $doc=f2Document($xml);$root=$doc->documentElement;
- if($testResponse){if(getenv('CI')!=='true'||PHP_SAPI!=='cli'||!(($root->namespaceURI===F2_EIZ_NS&&$root->localName==='EvidentirajNaplatuOdgovor')||($root->namespaceURI===F2_NS&&$root->localName==='EvidentirajERacunOdgovor')))throw new DomainException('Samo CI odgovor.');}else f2Root($doc);
+ if($testResponse){if(getenv('CI')!=='true'||PHP_SAPI!=='cli'||!(($root->namespaceURI===F2_EIZ_NS&&in_array($root->localName,['EvidentirajNaplatuOdgovor','OvlastenjaFiskalizacijeOdgovor'],true))||($root->namespaceURI===F2_NS&&$root->localName==='EvidentirajERacunOdgovor')))throw new DomainException('Samo CI odgovor.');}else f2Root($doc);
  $ids=f2Ids($doc);
  if($doc->getElementsByTagNameNS(F2_DS,'Signature')->length||$doc->getElementsByTagNameNS(F2_XADES,'SignedProperties')->length)throw new DomainException('Dokument već sadržava potpis.');
  $id=$root->getAttributeNS($root->namespaceURI,'id');
