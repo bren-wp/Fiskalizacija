@@ -67,3 +67,13 @@ f2Check($r['reported_accepted']&&$r['server_request_id']===$serverId&&!$r['corre
 f2Reject(fn()=>f2InspectResponse($reply,'EvidentirajOdbijanjeZahtjev',$crt,$pin),'Wrong response operation rejected');
 f2Reject(fn()=>f2InspectResponse(str_replace($serverId,'123e4567-e89b-12d3-a456-426614174001',$reply),'EvidentirajNaplatuZahtjev',$crt,$pin),'Tampered response UUID rejected');
 f2Reject(fn()=>f2InspectResponse($response,'EvidentirajNaplatuZahtjev',$crt,$pin),'Unsigned response rejected');
+
+require dirname(__DIR__).'/app/f2_educ_transport.php';
+f2Check(f2EducAction()==='','Official F2 empty SOAP action');
+$wire=f2EducEnvelope(file_get_contents($argv[1].'/fiscal-I.xml'));
+$d=f2Document($wire);$inner=f2One(f2One($d->documentElement,F2_SOAP,'Body'),F2_NS,'EvidentirajERacunZahtjev');
+$copy=new DOMDocument();$copy->appendChild($copy->importNode($inner,true));f2VerifyRequest($copy->saveXML(),$crt,$pin);
+f2Check(true,'SOAP wrapping preserves request signature');
+f2Reject(fn()=>f2EducExtract('<soap:Envelope xmlns:soap="'.F2_SOAP.'"><soap:Body><soap:Fault/></soap:Body></soap:Envelope>'),'SOAP Fault rejected');
+f2Reject(fn()=>f2EducExtract('<soap:Envelope xmlns:soap="'.F2_SOAP.'"><soap:Body/><soap:Body/></soap:Envelope>'),'Duplicate SOAP Body rejected');
+f2Reject(fn()=>f2EducEnvelope($result['xml']),'Unsupported reporting operation not transmitted');

@@ -42,6 +42,9 @@ function f2CancelCandidate(int $company,int $actor,int $id,string $reason):void 
  $d=db();$d->beginTransaction();try{
   fiscalLockActor($company,$actor);$r=f2Candidate($company,$actor,$id);
   if($r['state']!=='blocked')throw new DomainException('Priprema više nije aktivna.');
+  $delivery=query('SELECT state FROM fiscal_f2_delivery WHERE candidate_id=?',[$id])->fetchColumn();
+  if($delivery!==false&&!in_array($delivery,['queued','retry','blocked'],true))throw new DomainException('Dostava je započela ili zahtijeva usklađivanje.');
+  if($delivery!==false)query("UPDATE fiscal_f2_delivery SET state='cancelled',last_code='cancelled' WHERE candidate_id=?",[$id]);
   query("UPDATE fiscal_f2_candidates SET state='cancelled',cancelled_at=CURRENT_TIMESTAMP,cancelled_by=?,cancel_reason=? WHERE company_id=? AND id=?",[$actor,$reason,$company,$id]);
   audit($company,$actor,'fiscal.f2_candidate_cancelled',$id);$d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}

@@ -195,7 +195,9 @@ incomingReview($c,$u,$cn,'reviewed','CI review');reject(fn()=>incomingReview($c,
 ok(query('SELECT document_kind FROM incoming_document_details WHERE archive_id=?',[$inid])->fetchColumn()==='invoice','Invoice type persisted');
 
 require_once dirname(__DIR__).'/app/f2_outbox.php';
+require_once dirname(__DIR__).'/app/f2_educ_transport.php';
 for($i=0;$i<2;$i++)foreach(explode(';',file_get_contents(dirname(__DIR__).'/database/upgrade-0.21.0.sql')) as $sql)if(trim($sql)!=='')$d->exec($sql);
+for($i=0;$i<2;$i++)foreach(explode(';',file_get_contents(dirname(__DIR__).'/database/upgrade-0.22.0.sql')) as $sql)if(trim($sql)!=='')$d->exec($sql);
 $bp=preparationSnapshot(existingPreparation($c,$inv));
 $buyer='';for($digit=0;$digit<10;$digit++)if(oibValid('9876543210'.$digit)){$buyer='9876543210'.$digit;break;}
 $bp['buyer']['oib']=$buyer;
@@ -215,3 +217,30 @@ f2CancelCandidate($c,$u,$f2id,'CI cancellation');
 ok(f2Candidate($c,$u,$f2id)['state']==='cancelled','F2 cancellation preserves archive');
 reject(fn()=>f2StageInvoice($c,$u,$src,'I',$fp,$vk),'F2 cancelled identity cannot silently restage');
 ok(incomingDownload($c,$expenseViewer,$legacyId)===$legacyXml,'F2 migration preserves old XML');
+
+$di=f2StageInvoice($c,$u,str_replace('CI-OUTBOX-001','CI-OUTBOX-002',$src),'I',$fp,$vk);
+f2Enqueue($c,$u,$di);f2Enqueue($c,$u,$di);
+ok((int)query("SELECT COUNT(*) FROM fiscal_f2_delivery_events WHERE candidate_id=? AND event='queued'",[$di])->fetchColumn()===1,'F2 enqueue idempotent');
+reject(fn()=>f2Enqueue($c2,$u2,$di),'F2 delivery tenant isolation');
+reject(fn()=>f2Claim($c,$operator,$di,1000),'F2 unauthorized claim');
+$lease=f2Claim($c,$u,$di,1000);ok($lease['attempt']===1&&f2Claim($c,$u,$di,1001)===null,'F2 exclusive lease');
+reject(fn()=>f2PreflightFailure($c,$u,$di,str_repeat('0',64),1002),'F2 wrong token rejected');
+f2PreflightFailure($c,$u,$di,$lease['token'],1002);
+ok(f2DeliveryStatus($c,$u,$di)['state']==='retry'&&f2Claim($c,$u,$di,1031)===null,'F2 preflight backoff');
+$lease=f2Claim($c,$u,$di,1032);
+f2BeginNetwork($c,$u,$di,$lease['token'],1033,$lease['sha256']);
+ok(f2DeliveryStatus($c,$u,$di)['state']==='review'&&f2Claim($c,$u,$di,9999)===null,'F2 unknown outcome never retransmitted');
+reject(fn()=>f2PreflightFailure($c,$u,$di,$lease['token'],1034),'F2 no retry after network starts');
+reject(fn()=>f2CancelCandidate($c,$u,$di,'CI'),'F2 cannot cancel unknown outcome');
+$di2=f2StageInvoice($c,$u,str_replace('CI-OUTBOX-001','CI-OUTBOX-003',$src),'I',$fp,$vk);
+f2Enqueue($c,$u,$di2);$l=f2Claim($c,$u,$di2,1000);
+ok(f2Claim($c,$u,$di2,1120)===null&&f2DeliveryStatus($c,$u,$di2)['state']==='review','F2 expired lease moves to review');
+$di3=f2StageInvoice($c,$u,str_replace('CI-OUTBOX-001','CI-OUTBOX-004',$src),'I',$fp,$vk);
+f2Enqueue($c,$u,$di3);f2CancelCandidate($c,$u,$di3,'CI');
+ok(f2DeliveryStatus($c,$u,$di3)['state']==='cancelled','F2 queued cancellation atomic');
+$di4=f2StageInvoice($c,$u,str_replace('CI-OUTBOX-001','CI-OUTBOX-005',$src),'I',$fp,$vk);
+f2Enqueue($c,$u,$di4);$clock=2000;
+for($n=1;$n<=5;$n++){$l=f2Claim($c,$u,$di4,$clock);ok($l['attempt']===$n,'F2 retry attempt '.$n);f2PreflightFailure($c,$u,$di4,$l['token'],$clock+1);$clock+=1000;}
+ok(f2DeliveryStatus($c,$u,$di4)['state']==='blocked'&&f2Claim($c,$u,$di4,$clock)===null,'F2 retry limit enforced');
+ok(f2EducAction()===''&&str_starts_with(f2EducEnvelope($r['request_xml']),'<soap:Envelope'),'Pinned F2 SOAP action and envelope');
+reject(fn()=>F2EducWorker::send($c,$u,$di4,[],$vk),'F2 disabled network configuration rejected');
